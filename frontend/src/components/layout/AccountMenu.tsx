@@ -23,12 +23,15 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           "flex items-center gap-2.5 rounded-md text-left hover:bg-subtle",
           compact ? "p-1" : "w-full p-2",
         )}
-        aria-label={`Account menu for ${user.fullName}`}
+        // The compact button shows only initials, so it needs a label. The full one is named by
+        // the text it shows, so what people see is what voice control and screen readers hear.
+        aria-label={compact ? `Account menu for ${user.fullName}` : undefined}
       >
         <Avatar name={user.fullName} />
         {!compact && (
           <>
             <span className="min-w-0 flex-1">
+              <span className="sr-only">Account menu: </span>
               <span className="block truncate text-sm font-medium text-ink">{user.fullName}</span>
               <span className="block truncate text-xs text-ink-muted capitalize">{user.role}</span>
             </span>
