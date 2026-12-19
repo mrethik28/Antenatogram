@@ -7,7 +7,16 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/", "**/dist/", "**/coverage/"] },
+  {
+    ignores: [
+      "**/node_modules/",
+      "**/dist/",
+      "**/coverage/",
+      "e2e/.build/",
+      "e2e/test-results/",
+      "e2e/playwright-report/",
+    ],
+  },
 
   js.configs.recommended,
   tseslint.configs.recommended,
@@ -41,6 +50,15 @@ export default tseslint.config(
   {
     files: ["frontend/vite.config.ts"],
     languageOptions: { globals: globals.node },
+  },
+
+  // End-to-end tests run in Node and drive the browser.
+  {
+    files: ["e2e/**/*.ts"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    // Playwright reads a fixture's dependencies from its first parameter, which must be a
+    // destructuring pattern even when there are none: `async ({}, use) => …`.
+    rules: { "no-empty-pattern": "off" },
   },
 
   // Unused variables: allow names starting with _ for intentionally ignored values.

@@ -21,3 +21,9 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .DS_Store
+
+# End-to-end test output
+e2e/.build/
+e2e/.uploads/
+e2e/test-results/
+e2e/playwright-report/
