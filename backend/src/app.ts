@@ -7,10 +7,20 @@ import type { Env } from "./config/env.ts";
 import type { Db } from "./db/client.ts";
 import type { Logger } from "./lib/logger.ts";
 import type { Mailer } from "./lib/mailer.ts";
+import type { FileStorage } from "./lib/storage.ts";
+import { requireAuth } from "./middleware/auth.ts";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.ts";
 import { createRateLimits, type RateLimits } from "./middleware/rateLimits.ts";
-import { AUTH_BASE_PATH, authRoutes } from "./modules/auth/routes.ts";
+import { createAccess } from "./modules/access.ts";
+import { appointmentRoutes } from "./modules/appointments/routes.ts";
+import { authRoutes } from "./modules/auth/routes.ts";
 import { createAuthService } from "./modules/auth/service.ts";
+import { careRoutes } from "./modules/care/routes.ts";
+import { docsRoutes } from "./modules/docs/routes.ts";
+import { documentRoutes } from "./modules/documents/routes.ts";
+import { historyRoutes } from "./modules/history/routes.ts";
+import { pregnancyRoutes } from "./modules/pregnancies/routes.ts";
+import { profileRoutes } from "./modules/profiles/routes.ts";
 import { userRoutes } from "./modules/users/routes.ts";
 
 export interface AppDeps {
@@ -18,15 +28,17 @@ export interface AppDeps {
   db: Db;
   mailer: Mailer;
   logger: Logger;
+  storage: FileStorage;
   /** Checks the database is reachable, for the health check. */
   pingDb: () => Promise<void>;
   limits?: RateLimits;
 }
 
 export function createApp(deps: AppDeps) {
-  const { env, db, mailer, logger } = deps;
+  const { env, db, mailer, logger, storage } = deps;
   const limits = deps.limits ?? createRateLimits();
   const auth = createAuthService({ db, env, mailer, logger });
+  const access = createAccess(db);
 
   const app = express();
   app.set("trust proxy", env.TRUST_PROXY_HOPS);
@@ -40,8 +52,12 @@ export function createApp(deps: AppDeps) {
       autoLogging: { ignore: (req) => req.url === "/health" },
     }),
   );
-  app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGIN, credentials: true, maxAge: 600 }));
+
+  // The API reference has its own, slightly looser, security headers; mount it before helmet.
+  app.use("/api/v1/docs", docsRoutes());
+
+  app.use(helmet());
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
 
@@ -60,8 +76,17 @@ export function createApp(deps: AppDeps) {
     res.set("Cache-Control", "no-store");
     next();
   });
-  api.use(AUTH_BASE_PATH.replace("/api/v1", ""), authRoutes({ auth, env, limits }));
-  api.use(userRoutes({ auth, jwtSecret: env.JWT_SECRET }));
+  api.use("/auth", authRoutes({ auth, env, limits }));
+
+  // Everything below needs a logged-in user.
+  api.use(requireAuth(env.JWT_SECRET));
+  api.use(userRoutes({ auth }));
+  api.use(profileRoutes({ db }));
+  api.use(careRoutes({ db, redeemLimit: limits.inviteRedeem }));
+  api.use(pregnancyRoutes({ db, access }));
+  api.use(appointmentRoutes({ db, access }));
+  api.use(documentRoutes({ db, access, storage }));
+  api.use(historyRoutes({ db, access }));
   app.use("/api/v1", api);
 
   app.use(notFoundHandler);

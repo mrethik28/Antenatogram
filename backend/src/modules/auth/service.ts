@@ -18,6 +18,7 @@ import {
 } from "../../db/schema.ts";
 import { ACCESS_TOKEN_TTL_SECONDS, signAccessToken } from "../../lib/accessToken.ts";
 import { newId, randomToken, sha256 } from "../../lib/crypto.ts";
+import { isDuplicateKey } from "../../lib/dbErrors.ts";
 import { HttpError, unauthenticated } from "../../lib/errors.ts";
 import type { Logger } from "../../lib/logger.ts";
 import type { Mail, Mailer } from "../../lib/mailer.ts";
@@ -51,14 +52,6 @@ export function toUser(row: UserRow): User {
     emailVerified: row.emailVerifiedAt !== null,
     createdAt: row.createdAt.toISOString(),
   };
-}
-
-/** True for MySQL's duplicate-key error, however the driver or ORM wraps it. */
-function isDuplicateKey(err: unknown): boolean {
-  for (let e: unknown = err; e instanceof Error; e = e.cause) {
-    if ((e as { code?: string }).code === "ER_DUP_ENTRY") return true;
-  }
-  return false;
 }
 
 const invalidLinkToken = () =>

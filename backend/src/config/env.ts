@@ -1,4 +1,8 @@
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
+
+/** Uploaded files go here by default: `uploads/` at the repo root, which git ignores. */
+const DEFAULT_UPLOAD_DIR = fileURLToPath(new URL("../../../uploads", import.meta.url));
 
 /** "true"/"false" strings from the environment. z.coerce.boolean() would turn "false" into true. */
 const BooleanString = z.enum(["true", "false"]).transform((v) => v === "true");
@@ -43,6 +47,9 @@ const EnvSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASSWORD: z.string().optional(),
     MAIL_FROM: z.string().min(1).default("Antenatogram <no-reply@antenatogram.local>"),
+
+    /** Where uploaded documents are stored. Relative paths are resolved from the backend folder. */
+    UPLOAD_DIR: z.string().min(1).default(DEFAULT_UPLOAD_DIR),
   })
   .transform((env) => ({
     ...env,

@@ -3,6 +3,7 @@ import { parseEnv } from "./config/env.ts";
 import { createDb, createPool } from "./db/client.ts";
 import { createLogger } from "./lib/logger.ts";
 import { createSmtpMailer } from "./lib/mailer.ts";
+import { createDiskStorage } from "./lib/storage.ts";
 
 const env = parseEnv(process.env);
 const logger = createLogger(env);
@@ -23,7 +24,14 @@ try {
   process.exit(1);
 }
 
-const { app, auth } = createApp({ env, db, mailer: createSmtpMailer(env), logger, pingDb });
+const { app, auth } = createApp({
+  env,
+  db,
+  mailer: createSmtpMailer(env),
+  logger,
+  storage: await createDiskStorage(env.UPLOAD_DIR),
+  pingDb,
+});
 
 const server = app.listen(env.PORT, () => {
   logger.info(`API listening on http://localhost:${env.PORT}`);

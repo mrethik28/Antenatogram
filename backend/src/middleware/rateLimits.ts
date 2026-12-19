@@ -37,6 +37,8 @@ export interface RateLimits {
   login: RequestHandler;
   /** Routes that send email, per IP and email. */
   email: RequestHandler;
+  /** Entering doctor–patient invite codes, per doctor, so codes can't be guessed. */
+  inviteRedeem: RequestHandler;
 }
 
 export function createRateLimits(): RateLimits {
@@ -49,5 +51,12 @@ export function createRateLimits(): RateLimits {
       skipSuccessfulRequests: true,
     }),
     email: limiter({ windowMs: 60 * MINUTE, limit: 5, keyGenerator: ipAndEmailKey }),
+    inviteRedeem: limiter({
+      windowMs: 60 * MINUTE,
+      limit: 10,
+      // Runs after requireAuth, so the doctor's id is known.
+      keyGenerator: (req) => req.auth?.userId ?? ipKey(req),
+      skipSuccessfulRequests: true,
+    }),
   };
 }

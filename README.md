@@ -29,7 +29,7 @@ Track antenatal measurements, scans, reports and appointments in one place.
 | 🗂️ **Medical history**        | Past illnesses, surgeries, deliveries, discharge details and lifestyle factors.                                                                  |
 | 🔐 **Auth**                   | Bcrypt password hashing, short-lived access tokens, and refresh tokens in an `HttpOnly` cookie, stored server-side so each login can be revoked. |
 
-> **Status:** being rebuilt. Accounts (sign-up, email confirmation, log-in, password reset) work end to end on the new API. The dashboard pages still show sample data until the features and the redesigned web app land.
+> **Status:** being rebuilt. The new API is complete: accounts, doctor–patient linking, pregnancies, readings, appointments, documents and medical history. The web app's dashboard pages still show sample data until the redesigned web app lands.
 
 ## 🧰 How it's built
 
@@ -55,15 +55,22 @@ backend/               Express API, runs on :8008
 
 Every route lives under `/api/v1`. Errors always look like `{ "error": { "code", "message", "fields"? } }`.
 
-| Method | Route                                                                      | What it does                                    |
-| ------ | -------------------------------------------------------------------------- | ----------------------------------------------- |
-| `POST` | `/auth/register`                                                           | Create an account and email a confirmation link |
-| `POST` | `/auth/verify-email` · `/auth/verify-email/resend`                         | Confirm an email address, or send a new link    |
-| `POST` | `/auth/login` · `/auth/refresh` · `/auth/logout` · `/auth/logout-all`      | Sessions                                        |
-| `POST` | `/auth/password/forgot` · `/auth/password/reset` · `/auth/password/change` | Passwords                                       |
-| `GET`  | `/me`                                                                      | The signed-in user                              |
+| Method                        | Route                                                                      | What it does                                                 |
+| ----------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `POST`                        | `/auth/register` · `/auth/verify-email` · `/auth/verify-email/resend`      | Sign up and confirm the email address                        |
+| `POST`                        | `/auth/login` · `/auth/refresh` · `/auth/logout` · `/auth/logout-all`      | Sessions                                                     |
+| `POST`                        | `/auth/password/forgot` · `/auth/password/reset` · `/auth/password/change` | Passwords                                                    |
+| `GET` `PATCH`                 | `/me` · `/me/profile`                                                      | The signed-in user and their profile                         |
+| `POST` `GET` `DELETE`         | `/me/invite-codes` · `/me/doctors` · `/care-links`                         | Link a doctor with a one-time code; remove them any time     |
+| `GET`                         | `/patients` · `/me/access-log`                                             | A doctor's patients; when doctors viewed a patient's records |
+| `GET`                         | `/patients/{id}/overview`                                                  | Pregnancy week, latest readings, next appointment            |
+| `GET` `POST` `PATCH`          | `/patients/{id}/pregnancies` · `/pregnancies/{id}`                         | Pregnancies, due dates and outcomes                          |
+| `GET` `POST` `PATCH` `DELETE` | `/pregnancies/{id}/measurements` · `/measurements/{id}`                    | Readings and ultrasound measurements                         |
+| `GET` `POST` `PATCH`          | `/appointments` · `/patients/{id}/appointments`                            | Visits and their summaries                                   |
+| `GET` `POST` `DELETE`         | `/patients/{id}/documents` · `/documents/{id}/file`                        | Scans, reports and prescriptions                             |
+| `GET` `POST` `PATCH` `DELETE` | `/patients/{id}/history` · `/history/{id}`                                 | Medical history                                              |
 
-Pregnancies, measurements, appointments, documents and medical history are being rebuilt on the new schema.
+The full reference, with request schemas, is at http://localhost:8008/api/v1/docs while the API runs.
 
 ### Security
 
@@ -72,7 +79,9 @@ Pregnancies, measurements, appointments, documents and medical history are being
   - A 15-minute access token, kept only in memory.
   - A 30-day refresh token in an `HttpOnly`, `SameSite=Strict` cookie limited to the auth routes. It's replaced on every use, and reusing an old one ends the session.
   - Only hashes of tokens are stored.
-- **Requests:** every input is validated, security headers come from Helmet, only the web app's origin is allowed, and responses are never cached.
+- **Who sees what:** patients see only their own records. Doctors see a patient's records only while the patient has linked them, and the patient can see every time they looked. Anyone else gets "not found"; tests try every route as another patient, an unlinked doctor and a removed doctor.
+- **Uploads:** PDF, JPEG and PNG up to 10 MB, checked by their contents rather than their names. They're stored under random names and only served after the same permission check.
+- **Requests:** every input is validated, and the database also enforces key rules such as plausible reading ranges and one active pregnancy per patient. Security headers come from Helmet, only the web app's origin is allowed, and responses are never cached.
 
 ## 🛠️ Run it locally
 
@@ -83,11 +92,21 @@ npm run setup   # creates .env with random passwords and secrets, then installs 
 npm run dev     # starts MySQL and the test inbox in Docker, applies migrations, then starts the API and the web app
 ```
 
-| What                              | Where                 |
-| --------------------------------- | --------------------- |
-| Web app                           | http://localhost:3000 |
-| API                               | http://localhost:8008 |
-| Test inbox (emails the app sends) | http://localhost:8025 |
+| What                              | Where                             |
+| --------------------------------- | --------------------------------- |
+| Web app                           | http://localhost:3000             |
+| API                               | http://localhost:8008             |
+| Test inbox (emails the app sends) | http://localhost:8025             |
+| API reference                     | http://localhost:8008/api/v1/docs |
+
+To fill the database with demo patients, a doctor and months of readings, run `npm run db:seed`. **This replaces everything in your local database.** Every demo account's password is `antenatogram-demo`:
+
+| Email                | Role    | What's there                                                   |
+| -------------------- | ------- | -------------------------------------------------------------- |
+| `doctor@example.com` | Doctor  | Linked to Priya and Ananya                                     |
+| `priya@example.com`  | Patient | 28 weeks: readings, scans, appointments, reports, history      |
+| `ananya@example.com` | Patient | 11 weeks, IVF, second pregnancy                                |
+| `kavya@example.com`  | Patient | Nothing yet; try linking her to the doctor with an invite code |
 
 Every setting lives in `.env` at the repo root; `.env.example` explains each one. The API checks them when it starts and refuses to run if one is missing. To stop the Docker services, run `npm run db:down`; your data stays in a Docker volume until you remove it with `docker compose down -v`.
 
