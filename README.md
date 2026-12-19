@@ -19,32 +19,33 @@ Track antenatal measurements, scans, reports and appointments in one place.
 
 ## ✨ Features
 
-|                               |                                                                                                                                         |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 👩‍⚕️ **Two roles**              | Separate patient and doctor accounts, with pages restricted by role. Doctors see their patient list; patients upload their own reports. |
-| 📈 **Measurements over time** | Weight, blood sugar, temperature and blood pressure, plus foetal growth measurements (HC, AC, FL, BPD), charted across the pregnancy.   |
-| 🤰 **Pregnancy records**      | LMP, expected delivery date, IVF and ultrasound dating, glucose tolerance and HbA1c.                                                    |
-| 📁 **Scans and reports**      | Upload and view scans, reports and prescriptions.                                                                                       |
-| 📅 **Appointments**           | Appointment history with visit summaries.                                                                                               |
-| 🗂️ **Medical history**        | Past illnesses, surgeries, deliveries, discharge details and lifestyle factors.                                                         |
-| 🔐 **Auth**                   | Email confirmation and password reset, argon2id password hashing, and sessions you can end from any device.                             |
+|                               |                                                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 👩‍⚕️ **Two roles**              | Patients own their records. Doctors see only the patients who invite them, with a one-time code, and patients can remove them at any time and see when they looked.                   |
+| 📈 **Measurements over time** | Weight, blood pressure, blood sugar and temperature from the patient; head, abdomen, femur and BPD from scans by the doctor. Charted by week of pregnancy with typical ranges marked. |
+| 🤰 **Pregnancy records**      | Week, trimester and due date from the LMP, with revised dating for scans or IVF, test results, and past pregnancies.                                                                  |
+| 📁 **Scans and reports**      | Upload PDFs and images, or take a photo on a phone, and view them in the app.                                                                                                         |
+| 📅 **Appointments**           | Doctors book visits and write notes afterwards; patients see what's next and can cancel.                                                                                              |
+| 🗂️ **Medical history**        | Illnesses, surgeries, allergies, medicines and previous pregnancies, kept by the patient and read by their doctors.                                                                   |
+| 🔐 **Auth**                   | Email confirmation and password reset, argon2id password hashing, and sessions you can end from any device.                                                                           |
 
-> **Status:** being rebuilt. The API is complete, and the redesigned web app has its foundation: sign-up, log-in, email confirmation, password reset and account settings, on phones and desktops. The record screens (readings, visits, documents, care) are next.
+> **Status:** being rebuilt. The API and every screen of the redesigned web app are done, for phones and desktops. End-to-end tests and a final audit are next.
 
 ## 🧰 How it's built
 
-| Part     | Tech                                                                                          |
-| -------- | --------------------------------------------------------------------------------------------- |
-| Web app  | React 19, TypeScript, React Router, TanStack Query, react-hook-form, Tailwind CSS 4, Radix UI |
-| API      | Node.js, Express 5, TypeScript, zod                                                           |
-| Database | MySQL 8.4 with Drizzle ORM and migrations                                                     |
-| Auth     | argon2id; short-lived JWT access tokens and rotating refresh tokens in an `HttpOnly` cookie   |
-| Shared   | One set of zod schemas validates forms in the browser and requests in the API                 |
+| Part     | Tech                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------- |
+| Web app  | React 19, TypeScript, React Router, TanStack Query, react-hook-form, Tailwind CSS 4, Radix UI, Recharts |
+| API      | Node.js, Express 5, TypeScript, zod                                                                     |
+| Database | MySQL 8.4 with Drizzle ORM and migrations                                                               |
+| Auth     | argon2id; short-lived JWT access tokens and rotating refresh tokens in an `HttpOnly` cookie             |
+| Shared   | One set of zod schemas validates forms in the browser and requests in the API                           |
 
 ```
 shared/                validation schemas and types used by both the API and the web app
 frontend/              React app (Vite), runs on :3000
   src/pages/           one file per screen; each loads when first visited
+  src/features/        readings, visits, documents and the rest, shared by both roles
   src/components/      ui/ (buttons, fields, dialogs) and layout/ (app shell, navigation)
   src/lib/             API client and session handling
 backend/               Express API, runs on :8008
