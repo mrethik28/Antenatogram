@@ -3,21 +3,7 @@ import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { useAuth, useUser } from "../../auth/context.ts";
 import { cn } from "../../lib/cn.ts";
-import { initials } from "../../lib/names.ts";
-
-export function Avatar({ name, className }: { name: string; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800",
-        className,
-      )}
-      aria-hidden
-    >
-      {initials(name)}
-    </span>
-  );
-}
+import { Avatar } from "../ui/Avatar.tsx";
 
 const itemClass =
   "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md px-3 text-[0.9375rem] text-ink outline-none data-[highlighted]:bg-subtle";

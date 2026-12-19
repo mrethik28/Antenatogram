@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
 import { useUser } from "../../auth/context.ts";
 import { cn } from "../../lib/cn.ts";
 import { Logo, LogoMark } from "../ui/Logo.tsx";
@@ -12,6 +12,9 @@ import { NAV } from "./nav.ts";
 export function AppShell() {
   const user = useUser();
   const items = NAV[user.role];
+  const { pathname } = useLocation();
+  const inSection = (item: (typeof items)[number], isActive: boolean) =>
+    isActive || (item.also?.some((path) => pathname.startsWith(path)) ?? false);
 
   return (
     <div className="min-h-dvh md:flex">
@@ -39,7 +42,7 @@ export function AppShell() {
                   className={({ isActive }) =>
                     cn(
                       "flex min-h-10 items-center gap-3 rounded-md px-3 text-[0.9375rem] font-medium transition-colors",
-                      isActive
+                      inSection(item, isActive)
                         ? "bg-brand-50 text-brand-800"
                         : "text-ink-muted hover:bg-subtle hover:text-ink",
                     )
@@ -98,7 +101,7 @@ export function AppShell() {
                 className={({ isActive }) =>
                   cn(
                     "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium",
-                    isActive ? "text-brand-700" : "text-ink-muted",
+                    inSection(item, isActive) ? "text-brand-700" : "text-ink-muted",
                   )
                 }
               >

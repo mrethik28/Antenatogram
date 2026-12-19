@@ -1,6 +1,6 @@
 // `npm run db:seed`: replace everything in the database with demo data.
 // Every name, reading and report here is made up.
-import { addDays, type MeasurementType } from "@antenatogram/shared";
+import { addDays, FOETAL_MEDIANS, type MeasurementType } from "@antenatogram/shared";
 import { sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { parseEnv } from "../config/env.ts";
@@ -45,15 +45,6 @@ function noise(seed: number) {
   };
 }
 const round = (n: number, places = 1) => Math.round(n * 10 ** places) / 10 ** places;
-
-/** Approximate median foetal biometry in mm by week (after Hadlock), for demo scans. */
-const BIOMETRY: Record<number, Record<"bpd" | "hc" | "ac" | "fl", number>> = {
-  12: { bpd: 21, hc: 73, ac: 61, fl: 8 },
-  16: { bpd: 35, hc: 124, ac: 106, fl: 21 },
-  20: { bpd: 47, hc: 175, ac: 150, fl: 33 },
-  24: { bpd: 59, hc: 222, ac: 195, fl: 43 },
-  28: { bpd: 71, hc: 263, ac: 237, fl: 53 },
-};
 
 type Reading = {
   type: MeasurementType;
@@ -109,7 +100,7 @@ function readingsFor(opts: {
       });
     }
   }
-  for (const [weekText, values] of Object.entries(BIOMETRY)) {
+  for (const [weekText, values] of Object.entries(FOETAL_MEDIANS)) {
     const week = Number(weekText);
     if (week > opts.week || week === 16) continue;
     for (const [type, median] of Object.entries(values)) {
@@ -122,7 +113,10 @@ function readingsFor(opts: {
       });
     }
   }
-  return out;
+  // Readings taken a few days into the current week would be in the future; the API refuses
+  // those, so the demo data shouldn't have them either.
+  const now = Date.now();
+  return out.filter((r) => r.at.getTime() <= now);
 }
 
 /** A one-page PDF with lines of text: enough to open in any viewer. */
