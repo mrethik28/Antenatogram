@@ -9,8 +9,8 @@ import { errorHandler } from "./middleware/errorHandler.ts";
 
 const db = useTestDb();
 let t: TestApp;
-beforeEach(() => {
-  t = makeApp(db());
+beforeEach(async () => {
+  t = await makeApp(db());
 });
 
 describe("the API", () => {
@@ -19,7 +19,7 @@ describe("the API", () => {
   });
 
   it("answers unknown routes with a JSON 404", async () => {
-    const res = await t.api.get("/api/v1/nope").expect(404);
+    const res = await t.api.get("/nope").expect(404);
     expect(res.body.error.code).toBe("NOT_FOUND");
   });
 
@@ -79,7 +79,7 @@ describe("unexpected errors", () => {
     // The real app, with a database it can't log in to.
     const pool = createPool({ ...env, DB_PASSWORD: "wrong password" });
     try {
-      const broken = makeApp(createDb(pool));
+      const broken = await makeApp(createDb(pool));
       const res = await broken.api
         .post("/api/v1/auth/login")
         .send({ email: "asha@example.com", password: "whatever" })

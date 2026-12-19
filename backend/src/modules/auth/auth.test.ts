@@ -16,8 +16,8 @@ import { ROTATION_GRACE_MS } from "./service.ts";
 
 const db = useTestDb();
 let t: TestApp;
-beforeEach(() => {
-  t = makeApp(db());
+beforeEach(async () => {
+  t = await makeApp(db());
 });
 
 const register = (body: object) => t.api.post("/api/v1/auth/register").send(body);

@@ -1,13 +1,14 @@
 import { Router } from "express";
 import { unauthenticated } from "../../lib/errors.ts";
-import { authOf, requireAuth } from "../../middleware/auth.ts";
+import { authOf } from "../../middleware/auth.ts";
 import type { AuthService } from "../auth/service.ts";
 
-export function userRoutes(deps: { auth: AuthService; jwtSecret: string }) {
+/** Routes for the signed-in user. Mounted behind requireAuth. */
+export function userRoutes(deps: { auth: AuthService }) {
   const router = Router();
 
   /** The signed-in user. */
-  router.get("/me", requireAuth(deps.jwtSecret), async (req, res) => {
+  router.get("/me", async (req, res) => {
     const user = await deps.auth.getUser(authOf(req).userId);
     // The account was deleted after the access token was issued.
     if (!user) throw unauthenticated();
