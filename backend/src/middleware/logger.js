@@ -1,6 +1,6 @@
 export const createLog = (req, res, next) => {
-    res.on("finish", function() {
-      console.log(req.method, decodeURI(req.url), res.statusCode, res.statusMessage);
-    });
-    next();
-  };
+  res.on("finish", function () {
+    console.log(req.method, decodeURI(req.url), res.statusCode, res.statusMessage);
+  });
+  next();
+};

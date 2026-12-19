@@ -22,8 +22,8 @@ const AppointmentSummaryModal = ({
   const handleChange = (e) => {
     setAppointment((prevAppointments) =>
       prevAppointments.map((appt) =>
-        appt === appointment ? { ...appt, summary: e.target.value } : appt
-      )
+        appt === appointment ? { ...appt, summary: e.target.value } : appt,
+      ),
     );
   };
 
@@ -36,9 +36,7 @@ const AppointmentSummaryModal = ({
         style={{ width: "700px", height: "400px" }}
       >
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold text-gray-800">
-            Doctor Visit Summary
-          </h2>
+          <h2 className="text-xl font-bold text-gray-800">Doctor Visit Summary</h2>
           <button
             onClick={() => {
               updateAppointment(dupeAppointment);
@@ -123,7 +121,7 @@ const AppointmentSummaryModal = ({
         )}
       </div>
     </div>,
-    document.getElementById("portal")
+    document.getElementById("portal"),
   );
 };
 
@@ -139,10 +137,7 @@ const TestDetailsModal = ({ isOpen, setIsOpen, testdetails }) => {
       >
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold text-gray-800">Test Details</h2>
-          <button
-            onClick={() => setIsOpen(false)}
-            className="text-gray-800 hover:text-gray-600"
-          >
+          <button onClick={() => setIsOpen(false)} className="text-gray-800 hover:text-gray-600">
             &times;
           </button>
         </div>
@@ -164,7 +159,7 @@ const TestDetailsModal = ({ isOpen, setIsOpen, testdetails }) => {
         </div>
       </div>
     </div>,
-    document.getElementById("portal")
+    document.getElementById("portal"),
   );
 };
 

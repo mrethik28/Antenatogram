@@ -66,7 +66,7 @@ const SelfMonitoringParametersGraph = () => {
   });
 
   const parameters = [weight, bloodPressure, bloodSugar, temperature];
-  
+
   const formatDate = (dateString) => {
     if (!dateString || isNaN(new Date(dateString).getTime())) return "";
     return format(new Date(dateString), "MMM d");
@@ -79,20 +79,20 @@ const SelfMonitoringParametersGraph = () => {
 
   const handleSaveChanges = (newData) => {
     switch (selectedParameter.id) {
-      case 'weight':
+      case "weight":
         setWeight((prev) => ({ ...prev, data: newData }));
         break;
-      case 'Blood Pressure':
+      case "Blood Pressure":
         setBloodPressure((prev) => ({ ...prev, data: newData }));
         break;
-      case 'Blood Sugar':
+      case "Blood Sugar":
         setBloodSugar((prev) => ({ ...prev, data: newData }));
         break;
-      case 'temperature':
+      case "temperature":
         setTemperature((prev) => ({ ...prev, data: newData }));
         break;
       default:
-        console.error('Unknown parameter:', selectedParameter.id);
+        console.error("Unknown parameter:", selectedParameter.id);
     }
     setOpenModal(false);
   };
@@ -100,7 +100,11 @@ const SelfMonitoringParametersGraph = () => {
   return (
     <div className="bg-white bg-opacity-45 backdrop-blur-lg w-full shadow-lg rounded-lg p-6 border border-gray-200">
       <h2 className="text-lg font-semibold mb-4">Self Monitoring</h2>
-      <GraphsCard parameters={parameters} handleCardClick={handleCardClick} formatDate={formatDate} />
+      <GraphsCard
+        parameters={parameters}
+        handleCardClick={handleCardClick}
+        formatDate={formatDate}
+      />
 
       {selectedParameter && (
         <GraphModal

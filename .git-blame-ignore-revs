@@ -1,0 +1,3 @@
+# Formatting-only commits, skipped by `git blame`
+# Prettier reformat of the whole codebase
+b182d46f5506aa55f06d9acfda1bfee9850edc0a

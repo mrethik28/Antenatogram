@@ -1,134 +1,134 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const AllPatients = () => {
   const [patients, setPatients] = useState([
-    { 
-      name: 'Saanvi Patel', 
-      id: 'P001', 
-      phone: '1234567890', 
+    {
+      name: "Saanvi Patel",
+      id: "P001",
+      phone: "1234567890",
       demographics: {
-        age: 30, 
-        gender: 'Female', 
-        address: '123 XYZ Street, CityA', 
-        bloodGroup: 'O+'
-      }
+        age: 30,
+        gender: "Female",
+        address: "123 XYZ Street, CityA",
+        bloodGroup: "O+",
+      },
     },
-    { 
-      name: 'Aadhya Singh', 
-      id: 'P002', 
-      phone: '2345678901', 
+    {
+      name: "Aadhya Singh",
+      id: "P002",
+      phone: "2345678901",
       demographics: {
-        age: 25, 
-        gender: 'Female', 
-        address: '456 ABC Street, CityB', 
-        bloodGroup: 'A+'
-      }
+        age: 25,
+        gender: "Female",
+        address: "456 ABC Street, CityB",
+        bloodGroup: "A+",
+      },
     },
-    { 
-      name: 'Ananya Rao', 
-      id: 'P003', 
-      phone: '3456789012', 
+    {
+      name: "Ananya Rao",
+      id: "P003",
+      phone: "3456789012",
       demographics: {
-        age: 29, 
-        gender: 'Female', 
-        address: '789 LMN Street, CityC', 
-        bloodGroup: 'B+'
-      }
+        age: 29,
+        gender: "Female",
+        address: "789 LMN Street, CityC",
+        bloodGroup: "B+",
+      },
     },
-    { 
-      name: 'Aarohi Kapoor', 
-      id: 'P004', 
-      phone: '4567890123', 
+    {
+      name: "Aarohi Kapoor",
+      id: "P004",
+      phone: "4567890123",
       demographics: {
-        age: 32, 
-        gender: 'Female', 
-        address: '321 DEF Street, CityD', 
-        bloodGroup: 'AB+'
-      }
+        age: 32,
+        gender: "Female",
+        address: "321 DEF Street, CityD",
+        bloodGroup: "AB+",
+      },
     },
-    { 
-      name: 'Diya Sharma', 
-      id: 'P005', 
-      phone: '5678901234', 
+    {
+      name: "Diya Sharma",
+      id: "P005",
+      phone: "5678901234",
       demographics: {
-        age: 27, 
-        gender: 'Female', 
-        address: '654 GHI Street, CityE', 
-        bloodGroup: 'O-'
-      }
+        age: 27,
+        gender: "Female",
+        address: "654 GHI Street, CityE",
+        bloodGroup: "O-",
+      },
     },
-    { 
-      name: 'Myra Reddy', 
-      id: 'P006', 
-      phone: '6789012345', 
+    {
+      name: "Myra Reddy",
+      id: "P006",
+      phone: "6789012345",
       demographics: {
-        age: 31, 
-        gender: 'Female', 
-        address: '987 JKL Street, CityF', 
-        bloodGroup: 'A-'
-      }
+        age: 31,
+        gender: "Female",
+        address: "987 JKL Street, CityF",
+        bloodGroup: "A-",
+      },
     },
-    { 
-      name: 'Anika Gupta', 
-      id: 'P007', 
-      phone: '7890123456', 
+    {
+      name: "Anika Gupta",
+      id: "P007",
+      phone: "7890123456",
       demographics: {
-        age: 28, 
-        gender: 'Female', 
-        address: '123 MNO Street, CityG', 
-        bloodGroup: 'B-'
-      }
+        age: 28,
+        gender: "Female",
+        address: "123 MNO Street, CityG",
+        bloodGroup: "B-",
+      },
     },
-    { 
-      name: 'Navya Joshi', 
-      id: 'P008', 
-      phone: '8901234567', 
+    {
+      name: "Navya Joshi",
+      id: "P008",
+      phone: "8901234567",
       demographics: {
-        age: 33, 
-        gender: 'Female', 
-        address: '456 PQR Street, CityH', 
-        bloodGroup: 'AB-'
-      }
+        age: 33,
+        gender: "Female",
+        address: "456 PQR Street, CityH",
+        bloodGroup: "AB-",
+      },
     },
-    { 
-      name: 'Ira Bhatia', 
-      id: 'P009', 
-      phone: '9012345678', 
+    {
+      name: "Ira Bhatia",
+      id: "P009",
+      phone: "9012345678",
       demographics: {
-        age: 26, 
-        gender: 'Female', 
-        address: '789 STU Street, CityI', 
-        bloodGroup: 'O+'
-      }
+        age: 26,
+        gender: "Female",
+        address: "789 STU Street, CityI",
+        bloodGroup: "O+",
+      },
     },
-    { 
-      name: 'Saanvika Nair', 
-      id: 'P010', 
-      phone: '1123456789', 
+    {
+      name: "Saanvika Nair",
+      id: "P010",
+      phone: "1123456789",
       demographics: {
-        age: 24, 
-        gender: 'Female', 
-        address: '123 VWX Street, CityJ', 
-        bloodGroup: 'A+'
-      }
+        age: 24,
+        gender: "Female",
+        address: "123 VWX Street, CityJ",
+        bloodGroup: "A+",
+      },
     },
-    { 
-      name: 'Riya Mehta', 
-      id: 'P011', 
-      phone: '2234567890', 
+    {
+      name: "Riya Mehta",
+      id: "P011",
+      phone: "2234567890",
       demographics: {
-        age: 29, 
-        gender: 'Female', 
-        address: '456 YZA Street, CityK', 
-        bloodGroup: 'B+'
-      }
-    }
+        age: 29,
+        gender: "Female",
+        address: "456 YZA Street, CityK",
+        bloodGroup: "B+",
+      },
+    },
   ]);
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [sortOrder, setSortOrder] = useState('asc');
-  const [filterBy, setFilterBy] = useState('name');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortOrder, setSortOrder] = useState("asc");
+  const [filterBy, setFilterBy] = useState("name");
   const [expandedPatient, setExpandedPatient] = useState(null);
 
   const toggleExpand = (patientId) => {
@@ -137,8 +137,8 @@ const AllPatients = () => {
 
   const sortPatients = (order) => {
     const sortedPatients = [...patients].sort((a, b) => {
-      if (order === 'asc') return a.name.localeCompare(b.name);
-      if (order === 'desc') return b.name.localeCompare(a.name);
+      if (order === "asc") return a.name.localeCompare(b.name);
+      if (order === "desc") return b.name.localeCompare(a.name);
       return 0;
     });
     setPatients(sortedPatients);
@@ -159,9 +159,9 @@ const AllPatients = () => {
   };
 
   const filteredPatients = patients.filter((patient) => {
-    if (filterBy === 'name') {
+    if (filterBy === "name") {
       return patient.name.toLowerCase().includes(searchTerm.toLowerCase());
-    } else if (filterBy === 'phone') {
+    } else if (filterBy === "phone") {
       return patient.phone.includes(searchTerm);
     }
     return true;
@@ -202,14 +202,14 @@ const AllPatients = () => {
           {filteredPatients.map((patient, index) => (
             <li key={index} className="py-2">
               <div className="flex justify-between items-center">
-                <Link to={'/user'} className="font-semibold">
+                <Link to={"/user"} className="font-semibold">
                   {patient.name}
                 </Link>
                 <button
                   className="ml-4 text-gray-500 hover:text-gray-700"
                   onClick={() => toggleExpand(patient.id)}
                 >
-                  {expandedPatient === patient.id ? '▲' : '▼'}
+                  {expandedPatient === patient.id ? "▲" : "▼"}
                 </button>
               </div>
               <div className="text-sm text-gray-500">ID: {patient.id}</div>
@@ -231,4 +231,3 @@ const AllPatients = () => {
 };
 
 export default AllPatients;
- 

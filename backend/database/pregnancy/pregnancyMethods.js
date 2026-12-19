@@ -37,7 +37,6 @@ export async function newPregnancy(patientID) {
       console.log(error);
       return new DBError("Could not add pregnancy", error);
     }
-
   } catch (error) {
     return new DBError("Could not connect to DB", error);
   } finally {

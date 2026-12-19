@@ -5,6 +5,7 @@
 **A pregnancy record system for patients and doctors.**<br>
 Track antenatal measurements, scans, reports and appointments in one place.
 
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-149ECA?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
@@ -18,28 +19,29 @@ Track antenatal measurements, scans, reports and appointments in one place.
 
 ## ✨ Features
 
-| | |
-| --- | --- |
-| 👩‍⚕️ **Two roles** | Separate patient and doctor accounts, with pages restricted by role. Doctors see their patient list; patients upload their own reports. |
-| 📈 **Measurements over time** | Weight, blood sugar, temperature and blood pressure, plus foetal growth measurements (HC, AC, FL, BPD), charted across the pregnancy. |
-| 🤰 **Pregnancy records** | LMP, expected delivery date, IVF and ultrasound dating, glucose tolerance and HbA1c. |
-| 📁 **Scans and reports** | Upload and view scans, reports and prescriptions. |
-| 📅 **Appointments** | Appointment history with visit summaries. |
-| 🗂️ **Medical history** | Past illnesses, surgeries, deliveries, discharge details and lifestyle factors. |
-| 🔐 **Auth** | Bcrypt password hashing, short-lived access tokens, and refresh tokens in an `HttpOnly` cookie, stored server-side so each login can be revoked. |
+|                               |                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 👩‍⚕️ **Two roles**              | Separate patient and doctor accounts, with pages restricted by role. Doctors see their patient list; patients upload their own reports.          |
+| 📈 **Measurements over time** | Weight, blood sugar, temperature and blood pressure, plus foetal growth measurements (HC, AC, FL, BPD), charted across the pregnancy.            |
+| 🤰 **Pregnancy records**      | LMP, expected delivery date, IVF and ultrasound dating, glucose tolerance and HbA1c.                                                             |
+| 📁 **Scans and reports**      | Upload and view scans, reports and prescriptions.                                                                                                |
+| 📅 **Appointments**           | Appointment history with visit summaries.                                                                                                        |
+| 🗂️ **Medical history**        | Past illnesses, surgeries, deliveries, discharge details and lifestyle factors.                                                                  |
+| 🔐 **Auth**                   | Bcrypt password hashing, short-lived access tokens, and refresh tokens in an `HttpOnly` cookie, stored server-side so each login can be revoked. |
 
 > **Status:** a work in progress. Sign-up, sign-in, token refresh, pregnancies and measurements are wired up end to end. Some dashboard pages, including appointments and the patient list, still show sample data.
 
 ## 🧰 How it's built
 
-| Part | Tech |
-| --- | --- |
+| Part     | Tech                                                                          |
+| -------- | ----------------------------------------------------------------------------- |
 | Frontend | React 18, React Router, Tailwind CSS + Flowbite, Chart.js and Nivo for graphs |
-| Backend | Node.js + Express REST API |
-| Database | MySQL 8, with UUIDs stored as `BINARY(16)` |
-| Auth | JWT access and refresh tokens, bcrypt |
+| Backend  | Node.js + Express REST API                                                    |
+| Database | MySQL 8, with UUIDs stored as `BINARY(16)`                                    |
+| Auth     | JWT access and refresh tokens, bcrypt                                         |
 
 ```
+shared/                validation schemas and types used by both the API and the web app
 frontend/              React app (Vite), runs on :3000
   src/pages/           dashboard, patient history, files, appointments, auth pages
   src/components/      charts, cards, modals, navigation
@@ -50,38 +52,41 @@ backend/               Express API, runs on :8008
 
 ### API
 
-| Method | Route | What it does |
-| --- | --- | --- |
-| `POST` | `/auth/signup` · `/auth/signin` · `/auth/logout` · `/auth/refresh` | Accounts and sessions |
-| `POST` | `/pregnancy/addPregnancy` · `/pregnancy/currentPregnancy` | Create or fetch the active pregnancy |
-| `GET` | `/pregnancy/records/fetch` | List measurements |
-| `POST` `PATCH` `DELETE` | `/pregnancy/records/add` · `/update` · `/remove` | Manage measurements |
+| Method                  | Route                                                              | What it does                         |
+| ----------------------- | ------------------------------------------------------------------ | ------------------------------------ |
+| `POST`                  | `/auth/signup` · `/auth/signin` · `/auth/logout` · `/auth/refresh` | Accounts and sessions                |
+| `POST`                  | `/pregnancy/addPregnancy` · `/pregnancy/currentPregnancy`          | Create or fetch the active pregnancy |
+| `GET`                   | `/pregnancy/records/fetch`                                         | List measurements                    |
+| `POST` `PATCH` `DELETE` | `/pregnancy/records/add` · `/update` · `/remove`                   | Manage measurements                  |
 
 ## 🛠️ Run it locally
 
-You need Node.js and MySQL 8.
+You need [Node.js 24](https://nodejs.org) and [Docker](https://www.docker.com/products/docker-desktop/). MySQL runs in Docker, so you don't need to install it.
 
-**1. Backend**
 ```sh
-cd backend
-npm install
-```
-Create `backend/.env`:
-```
-PORT=8008
-JWT_SECRET=any-long-random-string
-```
-Set your MySQL user and password in `backend/database/db.js` and `backend/database/init.js`, then start the server. It creates the `antenatogram` database and its tables on first run.
-```sh
-node server.js
+npm run setup   # creates .env with random passwords and secrets, then installs dependencies
+npm run dev     # starts MySQL and the test inbox in Docker, then the API and the web app
 ```
 
-**2. Frontend** (in a second terminal)
+| What                              | Where                 |
+| --------------------------------- | --------------------- |
+| Web app                           | http://localhost:3000 |
+| API                               | http://localhost:8008 |
+| Test inbox (emails the app sends) | http://localhost:8025 |
+
+Every setting lives in `.env` at the repo root; `.env.example` explains each one. The API checks them when it starts and refuses to run if one is missing. To stop the Docker services, run `npm run db:down`; your data stays in a Docker volume until you remove it with `docker compose down -v`.
+
+### Checks
+
 ```sh
-cd frontend
-npm install
-npm run dev        # http://localhost:3000
+npm run lint        # ESLint
+npm run format      # Prettier
+npm run typecheck   # TypeScript, in every workspace
+npm test            # Vitest
+npm run build
 ```
+
+CI runs all of these on every pull request.
 
 ## 📜 History
 

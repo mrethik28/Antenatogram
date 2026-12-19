@@ -1,5 +1,4 @@
-/* eslint-disable react/prop-types */
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from "react";
 import { Modal, Button, Table, TextInput } from "flowbite-react";
 import useFormatDate from "../../hooks/useFormatDate";
 import MyResponsiveLine from "../line_graph";
@@ -16,7 +15,7 @@ const GraphModal = ({ openModal, setOpenModal, selectedParameter, onSave }) => {
   }, [selectedParameter]);
 
   const handleInputChange = useCallback((index, field, value) => {
-    setEditableData(prevData => {
+    setEditableData((prevData) => {
       const newData = [...prevData];
       newData[index] = { ...newData[index], [field]: value };
       return newData;
@@ -24,7 +23,7 @@ const GraphModal = ({ openModal, setOpenModal, selectedParameter, onSave }) => {
   }, []);
 
   const handleAddNewEntry = useCallback(() => {
-    setEditableData(prevData => [...prevData, { date: today, value: "0" }]);
+    setEditableData((prevData) => [...prevData, { date: today, value: "0" }]);
   }, [today]);
 
   const saveChanges = useCallback(() => {
@@ -36,11 +35,16 @@ const GraphModal = ({ openModal, setOpenModal, selectedParameter, onSave }) => {
   }, [editableData, onSave]);
 
   const handleDeleteEntry = useCallback((index) => {
-    setEditableData(prevData => prevData.filter((entry, i) => i !== index));
+    setEditableData((prevData) => prevData.filter((entry, i) => i !== index));
   }, []);
 
   return (
-    <Modal show={openModal} size="7xl" onClose={() => setOpenModal(false)} className="overflow-hidden">
+    <Modal
+      show={openModal}
+      size="7xl"
+      onClose={() => setOpenModal(false)}
+      className="overflow-hidden"
+    >
       <Modal.Header>{selectedParameter?.id}</Modal.Header>
 
       <Modal.Body className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
@@ -50,12 +54,11 @@ const GraphModal = ({ openModal, setOpenModal, selectedParameter, onSave }) => {
             data={editableData.map((d) => parseFloat(d.value))}
             labels={editableData.map((d) => formatDate(d.date))}
             threshold={selectedParameter?.threshold}
-            view={'modal'}
+            view={"modal"}
           />
         </div>
 
         <div className="h-full overflow-y-auto">
-          
           <div className="h-full">
             <Table>
               <Table.Head>
@@ -69,26 +72,19 @@ const GraphModal = ({ openModal, setOpenModal, selectedParameter, onSave }) => {
                     <Table.Cell>
                       <TextInput
                         value={entry.date}
-                        onChange={(e) =>
-                          handleInputChange(index, "date", e.target.value)
-                        }
+                        onChange={(e) => handleInputChange(index, "date", e.target.value)}
                         type="date"
                       />
                     </Table.Cell>
                     <Table.Cell>
                       <TextInput
                         value={entry.value}
-                        onChange={(e) =>
-                          handleInputChange(index, "value", e.target.value)
-                        }
+                        onChange={(e) => handleInputChange(index, "value", e.target.value)}
                         type="number"
                       />
                     </Table.Cell>
                     <Table.Cell>
-                      <Button 
-                        color="red"
-                        onClick={() => handleDeleteEntry(index)}
-                      >
+                      <Button color="red" onClick={() => handleDeleteEntry(index)}>
                         Delete
                       </Button>
                     </Table.Cell>
@@ -98,13 +94,9 @@ const GraphModal = ({ openModal, setOpenModal, selectedParameter, onSave }) => {
             </Table>
           </div>
         </div>
-        <Button
-            color="green"
-            onClick={handleAddNewEntry}
-            className="mb-4"
-          >
-            Add New Entry
-          </Button>
+        <Button color="green" onClick={handleAddNewEntry} className="mb-4">
+          Add New Entry
+        </Button>
       </Modal.Body>
 
       <Modal.Footer>
