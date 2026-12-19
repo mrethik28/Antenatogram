@@ -82,7 +82,7 @@ The full reference, with request schemas, is at http://localhost:8008/api/v1/doc
 - **Passwords:** hashed with argon2id. Log-in errors don't reveal whether an email has an account, and repeated failures are rate limited.
 - **Sessions:**
   - A 15-minute access token, kept only in memory.
-  - A 30-day refresh token in an `HttpOnly`, `SameSite=Strict` cookie limited to the auth routes. It's replaced on every use, and reusing an old one ends the session.
+  - A 30-day refresh token in an `HttpOnly`, `SameSite=Strict` cookie limited to the auth routes. It's replaced on every use. An old one still works for 10 seconds, in case the browser lost the response carrying the new one; reusing it after that ends the session.
   - Only hashes of tokens are stored.
 - **In the browser:** the access token never touches `localStorage` or a readable cookie. Tabs take turns refreshing (Web Locks), so a refresh token is never used twice by accident, and logging out in one tab logs out the others. Pages opened from email links send no `Referer`, so their one-time tokens can't leak.
 - **Who sees what:** patients see only their own records. Doctors see a patient's records only while the patient has linked them, and the patient can see every time they looked. Anyone else gets "not found"; tests try every route as another patient, an unlinked doctor and a removed doctor.

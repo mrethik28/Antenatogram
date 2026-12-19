@@ -303,13 +303,30 @@ describe("refresh", () => {
     await refresh(cookie).expect(401);
   });
 
-  it("treats a replaced token reused within seconds as a race, not theft", async () => {
+  it("accepts a token replaced seconds ago, as when the browser lost the response", async () => {
+    // A page reloaded while its refresh was in flight never stores the new cookie, so the
+    // next page sends the old one. That must not log the user out.
     const user = await createUser(t);
     const { cookie } = await login(t, user.email);
-    const next = refreshCookieFrom((await refresh(cookie).expect(200)).headers["set-cookie"]);
+    const lost = refreshCookieFrom((await refresh(cookie).expect(200)).headers["set-cookie"]);
+    const res = await refresh(cookie).expect(200);
+    const kept = refreshCookieFrom(res.headers["set-cookie"]);
+    expect(kept).not.toBe(lost);
+    await me(res.body.accessToken).expect(200);
+    await refresh(kept).expect(200);
+  });
+
+  it("doesn't let reuse stretch the grace period", async () => {
+    const user = await createUser(t);
+    const { cookie } = await login(t, user.email);
+    await refresh(cookie).expect(200);
+    // Reused within the grace period: fine, but it doesn't restart the clock.
+    await refresh(cookie).expect(200);
+    await db()
+      .update(refreshTokens)
+      .set({ rotatedAt: past(ROTATION_GRACE_MS + 1000) })
+      .where(isNotNull(refreshTokens.rotatedAt));
     await refresh(cookie).expect(401);
-    // The session survives.
-    await refresh(next).expect(200);
   });
 
   it("ends the whole session when a replaced token is reused later", async () => {

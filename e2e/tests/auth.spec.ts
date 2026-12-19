@@ -51,6 +51,27 @@ test.describe("accounts", () => {
     await logIn(page, account.email, "a-brand-new-password");
   });
 
+  test.describe(() => {
+    test.use({ allowedConsoleErrors: [/auth\/refresh/] });
+
+    test("stays logged in when a page is left while its session was refreshing", async ({
+      page,
+    }) => {
+      await logIn(page, "priya@example.com");
+      // The server rotates the refresh token, but the response (and its new cookie) never
+      // reaches the browser, as when someone reloads mid-refresh. The next page sends the old
+      // token.
+      await page.route("**/auth/refresh", async (route) => {
+        await route.fetch();
+        await route.abort();
+      });
+      await page.reload();
+      await page.unroute("**/auth/refresh");
+      await page.reload();
+      await expect(page.getByRole("heading", { level: 1, name: "Hello, Priya" })).toBeVisible();
+    });
+  });
+
   test("stays logged in across a reload, and logging out ends the session", async ({ page }) => {
     await logIn(page, "priya@example.com");
     await page.reload();

@@ -36,8 +36,9 @@ const VERIFY_EMAIL_TTL_MS = DAY_MS;
 const RESET_PASSWORD_TTL_MS = 60 * 60 * 1000;
 
 /**
- * A refresh token that was replaced this recently is treated as a harmless race (two browser
- * tabs refreshing at once) rather than theft: the request fails, but the session survives.
+ * A refresh token that was replaced this recently can be used once more. That happens when a
+ * browser loses the response carrying the new cookie (a page reloaded mid-refresh); treating
+ * it as theft, or refusing it, would log the user out. Later reuse means the token was copied.
  */
 export const ROTATION_GRACE_MS = 10_000;
 
@@ -278,8 +279,8 @@ export function createAuthService({ db, env, mailer, logger }: AuthServiceDeps) 
 
     /**
      * Exchange a refresh token for a new access token and a new refresh token. Each refresh
-     * token works once. Reusing one after its grace period means it was copied: every token in
-     * its family is revoked, which logs out both the thief and the real user.
+     * token works once, plus again within its grace period. Reusing one after that means it
+     * was copied: every token in its family is revoked, logging out the thief and the user.
      */
     async refresh(refreshToken: string | undefined): Promise<IssuedSession> {
       if (!refreshToken) throw unauthenticated();
@@ -297,17 +298,20 @@ export function createAuthService({ db, env, mailer, logger }: AuthServiceDeps) 
             await revokeFamily(tx, row.familyId);
             return { ok: false as const, reused: { userId: row.userId, familyId: row.familyId } };
           }
-          return { ok: false as const };
+          // Within the grace period: issue another token in the same family below.
         }
 
         const user = await tx.select().from(users).where(eq(users.id, row.userId)).limit(1);
         if (!user[0]) return { ok: false as const };
 
         const next = randomToken();
-        await tx
-          .update(refreshTokens)
-          .set({ rotatedAt: new Date() })
-          .where(eq(refreshTokens.id, row.id));
+        // Keep the first rotation time, so reusing the token can't stretch its grace period.
+        if (!row.rotatedAt) {
+          await tx
+            .update(refreshTokens)
+            .set({ rotatedAt: new Date() })
+            .where(eq(refreshTokens.id, row.id));
+        }
         await tx.insert(refreshTokens).values({
           id: newId(),
           userId: row.userId,
