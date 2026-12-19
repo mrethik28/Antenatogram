@@ -57,9 +57,21 @@ export function careRoutes(deps: { db: Db; redeemLimit: RequestHandler }) {
     const code = generateCode();
     const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
     await db.transaction(async (tx) => {
-      await tx
-        .delete(inviteCodes)
+      // Find the old codes with a plain read and delete them by id. A DELETE that searched by
+      // patient would lock the index gap where new codes go, so patients asking for codes at
+      // the same moment deadlocked.
+      const old = await tx
+        .select({ id: inviteCodes.id })
+        .from(inviteCodes)
         .where(and(eq(inviteCodes.patientId, patientId), isNull(inviteCodes.usedAt)));
+      if (old.length > 0) {
+        await tx.delete(inviteCodes).where(
+          inArray(
+            inviteCodes.id,
+            old.map((c) => c.id),
+          ),
+        );
+      }
       await tx
         .insert(inviteCodes)
         .values({ id: newId(), patientId, codeHash: sha256(code), expiresAt });

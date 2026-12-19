@@ -6,7 +6,7 @@ import type {
   Session,
   User,
 } from "@antenatogram/shared";
-import { and, eq, gt, isNull, lt, ne, or } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, ne, or } from "drizzle-orm";
 import type { Env } from "../../config/env.ts";
 import type { Db, Tx } from "../../db/client.ts";
 import {
@@ -100,9 +100,12 @@ export function createAuthService({ db, env, mailer, logger }: AuthServiceDeps) 
 
   /** Issue a single-use email token, cancelling any earlier unused one with the same purpose. */
   async function issueEmailToken(tx: Db | Tx, userId: string, purpose: EmailTokenPurpose) {
-    await tx
-      .update(emailTokens)
-      .set({ usedAt: new Date() })
+    // Find earlier tokens with a plain read, then cancel them by id. An UPDATE that searched by
+    // user would lock the index gap where new tokens go (even when nothing matched), so
+    // concurrent sign-ups deadlocked on each other's inserts.
+    const earlier = await tx
+      .select({ id: emailTokens.id })
+      .from(emailTokens)
       .where(
         and(
           eq(emailTokens.userId, userId),
@@ -110,6 +113,20 @@ export function createAuthService({ db, env, mailer, logger }: AuthServiceDeps) 
           isNull(emailTokens.usedAt),
         ),
       );
+    if (earlier.length > 0) {
+      await tx
+        .update(emailTokens)
+        .set({ usedAt: new Date() })
+        .where(
+          and(
+            inArray(
+              emailTokens.id,
+              earlier.map((t) => t.id),
+            ),
+            isNull(emailTokens.usedAt),
+          ),
+        );
+    }
     const token = randomToken();
     await tx.insert(emailTokens).values({
       id: newId(),

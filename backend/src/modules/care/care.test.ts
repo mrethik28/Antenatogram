@@ -32,6 +32,22 @@ describe("linking doctors and patients", () => {
     expect(patients.body).toEqual([expect.objectContaining({ id: patient.id })]);
   });
 
+  it("gives many patients codes at once", async () => {
+    // Regression: replacing a patient's unused code locked the index gap where new codes go,
+    // so patients asking for codes at the same moment deadlocked.
+    const crowd = await Promise.all(
+      Array.from({ length: 6 }, (_, i) => actor(t, "patient", `Patient ${i}`)),
+    );
+    const statuses = await Promise.all(
+      crowd.map((p) =>
+        as(t, p)
+          .post("/api/v1/me/invite-codes")
+          .then((r) => r.status),
+      ),
+    );
+    expect(statuses).toEqual(Array(6).fill(201));
+  });
+
   it("stores only a hash of the code", async () => {
     const { body } = await as(t, patient).post("/api/v1/me/invite-codes").expect(201);
     const [row] = await db().select().from(inviteCodes);

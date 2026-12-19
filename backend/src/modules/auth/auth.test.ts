@@ -37,6 +37,17 @@ describe("registration", () => {
     role: "patient",
   };
 
+  it("handles many sign-ups at once", async () => {
+    // Regression: each sign-up's transaction locked the same index gap while cancelling
+    // earlier links, so concurrent sign-ups deadlocked and some failed with a 500.
+    const statuses = await Promise.all(
+      Array.from({ length: 8 }, (_, i) =>
+        register({ ...newUser, email: `crowd-${i}@example.com` }).then((r) => r.status),
+      ),
+    );
+    expect(statuses).toEqual(Array(8).fill(202));
+  });
+
   it("creates an unverified account and emails a confirmation link", async () => {
     const res = await register(newUser).expect(202);
     expect(res.body.message).toMatch(/check your email/i);
