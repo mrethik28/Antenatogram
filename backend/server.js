@@ -1,16 +1,13 @@
-import {config} from "dotenv";
-config();
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from 'cors';
-import path from "path";
 import { mainRouter } from "./router.js";
-const PORT = process.env.PORT || 8008;
+import { env } from "./src/config/env.ts";
 
 const app = express();
 
 app.use(cors({
-    origin: 'http://localhost:3000',
+    origin: env.CORS_ORIGIN,
     credentials: true,
 }));
 app.use(cookieParser());
@@ -20,4 +17,4 @@ app.use('/', mainRouter);
 
 
 
-app.listen(PORT, () => console.log(`Server running in port ${PORT} `));  
+app.listen(env.PORT, () => console.log(`Server running on port ${env.PORT}`));  

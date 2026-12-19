@@ -1,5 +1,3 @@
-/* eslint-disable react/prop-types */
-/* eslint-disable react/prop-types */
 import useAuth from "../../hooks/useAuth";
 import { Link } from 'react-router-dom';
 import { Avatar, Dropdown } from "flowbite-react";

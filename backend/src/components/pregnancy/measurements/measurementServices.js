@@ -16,13 +16,13 @@ async function add(req, res, next){
     return res.send({ message: "measurements added" });
 }
 async function update(req, res, next){
-    let data,type,length;
+    let data,type;
     try{
         data = req.body.data;
         type = req.body.type;
-        length = data.length; // this is only to check if there is some data, otherwise, raise error
+        void data.length; // this is only to check if there is some data, otherwise, raise error
     }
-    catch (e){
+    catch (_e){
         return next(new LogicError("no data received"));
     }
     /* here we expect data to be an array like
@@ -44,12 +44,12 @@ async function update(req, res, next){
 
 }
 async function remove(req, res, next){
-    let data,length;
+    let data;
     try{
         data = req.body.data;
-        length = data.length; // this is only to check if there is some data, otherwise, raise error
+        void data.length; // this is only to check if there is some data, otherwise, raise error
     }
-    catch (e){
+    catch (_e){
         return next(new LogicError("no data received"));
     }
 

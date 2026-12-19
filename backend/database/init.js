@@ -1,4 +1,3 @@
-import mysql from "mysql2/promise";
 import { pool } from "./db.js";
 import { patientSchema } from "./patient/patientSchema.js";
 import { medicalhistorySchema, miscallenousSchema } from "./medicalhistory/medicalhistorySchema.js";
@@ -6,21 +5,6 @@ import { doctorSchema } from "./doctor/doctorSchema.js";
 import { patientrefreshtokenSchema, doctorrefreshtokenSchema } from "./refreshtoken/refreshtokenSchema.js";
 import { pregnancySchema } from "./pregnancy/pregnancySchema.js";
 import { measurementSchema } from "./pregnancy/sub/measurementSchema.js";
-
-async function initDB() {
-  const connection = await mysql.createConnection({
-    host: "127.0.0.1",
-    user: "root",
-    password: "dixo",
-  });
-
-  try {
-    await connection.query("CREATE DATABASE IF NOT EXISTS antenatogram");
-    console.log("DB initialised");
-  } catch (error) {
-    console.log("Could not init DB: ", error);
-  }
-}
 
 async function initPatient() {
   let connection;
@@ -92,7 +76,6 @@ async function initPregnancy() {
 }
 
 export async function initRelations() {
-  await initDB();
   await initPatient();
   await initMedicalHistory();
   await initDoctor();

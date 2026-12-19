@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import MyResponsiveLine from "../line_graph.jsx";
 
 const GraphsCard = ({ parameters, handleCardClick, formatDate }) => {

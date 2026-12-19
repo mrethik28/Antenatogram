@@ -1,7 +1,7 @@
 import { AuthenticationError } from "../../utils/Errors.js";
 import { userExists } from "../../../database/services/userExists.js";
 import { addUser } from "../../../database/services/addUser.js";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import {
   generateAccessToken,
   generateRefreshToken,

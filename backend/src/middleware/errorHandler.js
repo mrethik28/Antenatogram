@@ -1,6 +1,6 @@
 import {AuthenticationError, DBError, LogicError} from "../utils/Errors.js";
 
-export async function errorHandler(err, req, res, next) {
+export async function errorHandler(err, req, res, _next) {
     let type;
     if(err instanceof DBError) type = "DBERROR";
     if(err instanceof AuthenticationError) type = "AuthenticationError";

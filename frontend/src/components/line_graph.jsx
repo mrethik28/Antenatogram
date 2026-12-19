@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Chart from 'chart.js/auto';
 
-// eslint-disable-next-line react/prop-types
 const MyResponsiveLine = ({ data, labels, threshold, view }) => {
   const chartRef = useRef(null);
   const chartInstance = useRef(null);

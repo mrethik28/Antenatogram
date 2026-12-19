@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { createPortal } from 'react-dom';
 import useClickOutside from '../../hooks/useClickOutside';
 import file from "../../assets/reports.pdf";

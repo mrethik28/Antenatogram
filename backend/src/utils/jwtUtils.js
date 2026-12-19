@@ -1,9 +1,9 @@
 import jsonwebtoken from "jsonwebtoken";
-import { AuthenticationError, DBError } from "./Errors.js";
-import { pool } from "../../database/db.js";
+import { AuthenticationError } from "./Errors.js";
+import { env } from "../config/env.ts";
 
 export async function generateAccessToken(role, id) {
-  const secret = process.env.JWT_SECRET;
+  const secret = env.JWT_SECRET;
   const payload = {
     sub: id,
     role: role,
@@ -18,7 +18,7 @@ export async function generateAccessToken(role, id) {
 }
 
 export async function generateRefreshToken(role, id) {
-  const secret = process.env.JWT_SECRET;
+  const secret = env.JWT_SECRET;
   const payload = {
     sub: id,
     role: role,
@@ -33,7 +33,7 @@ export async function generateRefreshToken(role, id) {
 }
 
 export async function verifyToken(token){
-  const secret = process.env.JWT_SECRET;
+  const secret = env.JWT_SECRET;
   try{
   const decoded = await jsonwebtoken.verify(token,secret);
   return decoded;

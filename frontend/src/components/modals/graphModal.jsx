@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { useState, useCallback, useEffect } from 'react';
 import { Modal, Button, Table, TextInput } from "flowbite-react";
 import useFormatDate from "../../hooks/useFormatDate";

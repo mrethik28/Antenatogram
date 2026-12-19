@@ -5,6 +5,7 @@
 **A pregnancy record system for patients and doctors.**<br>
 Track antenatal measurements, scans, reports and appointments in one place.
 
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-149ECA?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
@@ -40,6 +41,7 @@ Track antenatal measurements, scans, reports and appointments in one place.
 | Auth | JWT access and refresh tokens, bcrypt |
 
 ```
+shared/                validation schemas and types used by both the API and the web app
 frontend/              React app (Vite), runs on :3000
   src/pages/           dashboard, patient history, files, appointments, auth pages
   src/components/      charts, cards, modals, navigation
@@ -59,29 +61,32 @@ backend/               Express API, runs on :8008
 
 ## 🛠️ Run it locally
 
-You need Node.js and MySQL 8.
+You need [Node.js 24](https://nodejs.org) and [Docker](https://www.docker.com/products/docker-desktop/). MySQL runs in Docker, so you don't need to install it.
 
-**1. Backend**
 ```sh
-cd backend
-npm install
-```
-Create `backend/.env`:
-```
-PORT=8008
-JWT_SECRET=any-long-random-string
-```
-Set your MySQL user and password in `backend/database/db.js` and `backend/database/init.js`, then start the server. It creates the `antenatogram` database and its tables on first run.
-```sh
-node server.js
+npm run setup   # creates .env with random passwords and secrets, then installs dependencies
+npm run dev     # starts MySQL and the test inbox in Docker, then the API and the web app
 ```
 
-**2. Frontend** (in a second terminal)
+| What | Where |
+| --- | --- |
+| Web app | http://localhost:3000 |
+| API | http://localhost:8008 |
+| Test inbox (emails the app sends) | http://localhost:8025 |
+
+Every setting lives in `.env` at the repo root; `.env.example` explains each one. The API checks them when it starts and refuses to run if one is missing. To stop the Docker services, run `npm run db:down`; your data stays in a Docker volume until you remove it with `docker compose down -v`.
+
+### Checks
+
 ```sh
-cd frontend
-npm install
-npm run dev        # http://localhost:3000
+npm run lint        # ESLint
+npm run format      # Prettier
+npm run typecheck   # TypeScript, in every workspace
+npm test            # Vitest
+npm run build
 ```
+
+CI runs all of these on every pull request.
 
 ## 📜 History
 
