@@ -17,6 +17,34 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
+    # The API's tests run against a real MySQL, the same version as Docker Compose.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: antenatogram
+          MYSQL_USER: antenatogram
+          MYSQL_PASSWORD: ci-password
+          MYSQL_ROOT_PASSWORD: ci-root-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci-root-password --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    # Throwaway values for the throwaway CI database; not secrets.
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: antenatogram
+      DB_USER: antenatogram
+      DB_PASSWORD: ci-password
+      DB_ROOT_PASSWORD: ci-root-password
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
+
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,3 +57,12 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Fail if the schema in code has changes that no migration covers.
+      - name: Check migrations are up to date
+        run: |
+          npm run db:generate -w backend
+          git diff --exit-code -- backend/drizzle || {
+            echo "::error::src/db/schema.ts has changes without a migration. Run 'npm run db:generate -w backend' and commit the result."
+            exit 1
+          }
+          test -z "$(git status --porcelain -- backend/drizzle)"
