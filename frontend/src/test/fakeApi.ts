@@ -2,13 +2,15 @@ import type { Session, User } from "@antenatogram/shared";
 import { vi } from "vitest";
 
 type Reply = { status: number; body?: unknown };
-type Handler = (body: unknown, init: RequestInit) => Reply | Promise<Reply>;
+type Handler = (body: unknown, init: RequestInit, url: URL) => Reply | Promise<Reply>;
 
 /**
  * Replace fetch with a fake API. Routes are "METHOD /path" (after /api/v1); unknown routes
  * return 404 so a test fails loudly rather than hanging. Every call is recorded.
  */
-export function fakeApi(routes: Record<string, Handler | Reply>) {
+export type FakeRoutes = Record<string, Handler | Reply>;
+
+export function fakeApi(routes: FakeRoutes) {
   const calls: { route: string; body: unknown; headers: Headers }[] = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = new URL(input.toString());
@@ -19,7 +21,7 @@ export function fakeApi(routes: Record<string, Handler | Reply>) {
     const reply: Reply = !handler
       ? { status: 404, body: { error: { code: "NOT_FOUND", message: `No fake for ${route}` } } }
       : typeof handler === "function"
-        ? await handler(body, init)
+        ? await handler(body, init, url)
         : handler;
     return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), {
       status: reply.status,
