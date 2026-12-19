@@ -1,22 +1,19 @@
-import useAuth from "./useAuth";
-import axios from "../api/axios";
 import { useNavigate } from "react-router-dom";
+import api from "../api/axios";
+import useAuth from "./useAuth";
 
 const useSignOut = () => {
-  const { setAuth } = useAuth();
+  const { signOutLocally } = useAuth();
   const navigate = useNavigate();
 
-  const signOut = async () => {
+  return async () => {
     try {
-      await axios.post("/auth/logout", {}, { withCredentials: true });
+      await api.post("/auth/logout");
+    } finally {
+      signOutLocally();
       navigate("/");
-    } catch (error) {
-      console.log(error);
     }
-    setAuth({ role: "patient", loggedIn: false });
   };
-
-  return signOut;
 };
 
 export default useSignOut;

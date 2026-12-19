@@ -29,7 +29,7 @@ Track antenatal measurements, scans, reports and appointments in one place.
 | 🗂️ **Medical history**        | Past illnesses, surgeries, deliveries, discharge details and lifestyle factors.                                                                  |
 | 🔐 **Auth**                   | Bcrypt password hashing, short-lived access tokens, and refresh tokens in an `HttpOnly` cookie, stored server-side so each login can be revoked. |
 
-> **Status:** a work in progress. Sign-up, sign-in, token refresh, pregnancies and measurements are wired up end to end. Some dashboard pages, including appointments and the patient list, still show sample data.
+> **Status:** being rebuilt. Accounts (sign-up, email confirmation, log-in, password reset) work end to end on the new API. The dashboard pages still show sample data until the features and the redesigned web app land.
 
 ## 🧰 How it's built
 
@@ -46,18 +46,33 @@ frontend/              React app (Vite), runs on :3000
   src/pages/           dashboard, patient history, files, appointments, auth pages
   src/components/      charts, cards, modals, navigation
 backend/               Express API, runs on :8008
-  src/components/      auth and pregnancy routes and services
-  database/            table schemas and queries; tables are created on startup
+  src/modules/         routes and services, one folder per feature
+  src/db/              schema and database connection
+  drizzle/             migrations, generated from the schema
 ```
 
 ### API
 
-| Method                  | Route                                                              | What it does                         |
-| ----------------------- | ------------------------------------------------------------------ | ------------------------------------ |
-| `POST`                  | `/auth/signup` · `/auth/signin` · `/auth/logout` · `/auth/refresh` | Accounts and sessions                |
-| `POST`                  | `/pregnancy/addPregnancy` · `/pregnancy/currentPregnancy`          | Create or fetch the active pregnancy |
-| `GET`                   | `/pregnancy/records/fetch`                                         | List measurements                    |
-| `POST` `PATCH` `DELETE` | `/pregnancy/records/add` · `/update` · `/remove`                   | Manage measurements                  |
+Every route lives under `/api/v1`. Errors always look like `{ "error": { "code", "message", "fields"? } }`.
+
+| Method | Route                                                                      | What it does                                    |
+| ------ | -------------------------------------------------------------------------- | ----------------------------------------------- |
+| `POST` | `/auth/register`                                                           | Create an account and email a confirmation link |
+| `POST` | `/auth/verify-email` · `/auth/verify-email/resend`                         | Confirm an email address, or send a new link    |
+| `POST` | `/auth/login` · `/auth/refresh` · `/auth/logout` · `/auth/logout-all`      | Sessions                                        |
+| `POST` | `/auth/password/forgot` · `/auth/password/reset` · `/auth/password/change` | Passwords                                       |
+| `GET`  | `/me`                                                                      | The signed-in user                              |
+
+Pregnancies, measurements, appointments, documents and medical history are being rebuilt on the new schema.
+
+### Security
+
+- **Passwords:** hashed with argon2id. Log-in errors don't reveal whether an email has an account, and repeated failures are rate limited.
+- **Sessions:**
+  - A 15-minute access token, kept only in memory.
+  - A 30-day refresh token in an `HttpOnly`, `SameSite=Strict` cookie limited to the auth routes. It's replaced on every use, and reusing an old one ends the session.
+  - Only hashes of tokens are stored.
+- **Requests:** every input is validated, security headers come from Helmet, only the web app's origin is allowed, and responses are never cached.
 
 ## 🛠️ Run it locally
 
@@ -65,7 +80,7 @@ You need [Node.js 24](https://nodejs.org) and [Docker](https://www.docker.com/pr
 
 ```sh
 npm run setup   # creates .env with random passwords and secrets, then installs dependencies
-npm run dev     # starts MySQL and the test inbox in Docker, then the API and the web app
+npm run dev     # starts MySQL and the test inbox in Docker, applies migrations, then starts the API and the web app
 ```
 
 | What                              | Where                 |
@@ -82,7 +97,7 @@ Every setting lives in `.env` at the repo root; `.env.example` explains each one
 npm run lint        # ESLint
 npm run format      # Prettier
 npm run typecheck   # TypeScript, in every workspace
-npm test            # Vitest
+npm test            # Vitest; the API's tests use their own database in the Docker MySQL
 npm run build
 ```
 

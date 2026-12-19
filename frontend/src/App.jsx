@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import ForgotPassword from "./pages/forgotPassword";
 import Register from "./pages/register";
+import VerifyEmail from "./pages/verifyEmail";
 import LandingPage from "./pages/landingPage";
 import Login from "./pages/login";
 import Layout from "./pages/layout";
@@ -21,6 +22,7 @@ function App() {
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="verify-email" element={<VerifyEmail />} />
 
         {/* Protected Routes */}
         <Route element={<RequireAuth allowedRoles={["patient", "doctor"]} />}>
