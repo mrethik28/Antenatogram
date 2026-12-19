@@ -1,6 +1,7 @@
 import { createBrowserRouter, type RouteObject } from "react-router";
 import { RedirectIfSignedIn, RequireAuth } from "../auth/guards.tsx";
 import { FullPageSpinner } from "../components/layout/FullPageSpinner.tsx";
+import { AuthLayout } from "../components/layout/AuthLayout.tsx";
 import { RootLayout } from "../components/layout/RootLayout.tsx";
 import { NotFoundPage, RouteErrorPage } from "../pages/ErrorPages.tsx";
 import { LandingPage } from "../pages/LandingPage.tsx";
@@ -24,7 +25,8 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <LandingPage /> },
       {
-        ...page(() => import("../components/layout/AuthLayout.tsx"), "AuthLayout"),
+        // Loaded up front: the landing page shares its footer.
+        element: <AuthLayout />,
         children: [
           {
             element: <RedirectIfSignedIn />,
