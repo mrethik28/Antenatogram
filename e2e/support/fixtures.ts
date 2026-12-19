@@ -102,8 +102,19 @@ export function nav(page: Page) {
   return page.getByRole("navigation", { name: "Main" });
 }
 
-/** Check the page against WCAG 2.2 AA with axe, once it has settled. */
+/**
+ * Check the page against WCAG 2.2 AA with axe, once it has settled: its code loaded (screens
+ * load on first visit), its heading (or an open dialog's) shown and nothing still loading.
+ */
 export async function expectAccessible(page: Page) {
+  // An open modal hides the page behind it from assistive technology, main landmark included.
+  const dialog = page.getByRole("dialog");
+  if ((await dialog.count()) > 0) {
+    await expect(dialog.getByRole("heading").first()).toBeVisible();
+  } else {
+    await expect(page.getByRole("main")).toBeVisible();
+    await expect(page.locator("h1").first()).toBeVisible();
+  }
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])

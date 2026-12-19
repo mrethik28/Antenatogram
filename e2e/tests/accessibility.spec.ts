@@ -1,4 +1,4 @@
-import { demo, expectAccessible, logIn, test } from "../support/fixtures.ts";
+import { demo, expect, expectAccessible, logIn, test } from "../support/fixtures.ts";
 
 // Every screen, checked with axe against WCAG 2.2 AA and best practices, at both sizes.
 
@@ -43,6 +43,7 @@ test.describe("accessibility", () => {
     await logIn(page, demo.doctor);
     await expectAccessible(page);
     await page.getByRole("link", { name: /Priya Sharma/ }).click();
+    await expect(page).toHaveURL(/\/app\/patients\//);
     for (const tab of ["overview", "readings", "visits", "documents", "history"]) {
       await page.goto(`${new URL(page.url()).pathname}?tab=${tab}`);
       await expectAccessible(page);
