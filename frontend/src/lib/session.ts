@@ -1,4 +1,4 @@
-import type { Session } from "@antenatogram/shared";
+import type { Session, User } from "@antenatogram/shared";
 import { API_URL } from "./config.ts";
 
 /**
@@ -54,6 +54,14 @@ export function setSession(session: Session | null) {
   setHint(session !== null);
   scheduleRefresh(session ? Math.max(session.expiresIn - 60, 10) : null);
   emit();
+}
+
+/** Update the signed-in user (e.g. after a name change) without touching the tokens. */
+export function updateSessionUser(user: Partial<User>) {
+  if (current) {
+    current = { ...current, user: { ...current.user, ...user } };
+    emit();
+  }
 }
 
 function scheduleRefresh(seconds: number | null) {

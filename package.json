@@ -37,5 +37,10 @@
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0"
+  },
+  "overrides": {
+    "recharts": {
+      "react-is": "^19.3.1"
+    }
   }
 }

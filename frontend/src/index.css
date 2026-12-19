@@ -42,6 +42,10 @@
   --color-info: #0f5f59;
   --color-info-bg: #eff8f6;
 
+  /* Charts: two series, validated for colour-blind separation and contrast on white. */
+  --color-series-1: #008a7c;
+  --color-series-2: #c2512f;
+
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
