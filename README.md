@@ -28,8 +28,9 @@ Track antenatal measurements, scans, reports and appointments in one place.
 | 📅 **Appointments**           | Doctors book visits and write notes afterwards; patients see what's next and can cancel.                                                                                              |
 | 🗂️ **Medical history**        | Illnesses, surgeries, allergies, medicines and previous pregnancies, kept by the patient and read by their doctors.                                                                   |
 | 🔐 **Auth**                   | Email confirmation and password reset, argon2id password hashing, and sessions you can end from any device.                                                                           |
+| 📱 **Phones and desktops**    | A tab bar, bottom sheets and camera uploads on phones; a sidebar on larger screens. Every screen is checked against WCAG 2.2 AA.                                                      |
 
-> **Status:** being rebuilt. The API and every screen of the redesigned web app are done, for phones and desktops. End-to-end tests and a final audit are next.
+> **A portfolio project.** It runs locally with made-up demo data. It hasn't been through the reviews a real medical records system needs, so don't put real patient data in it.
 
 ## 🧰 How it's built
 
@@ -52,6 +53,7 @@ backend/               Express API, runs on :8008
   src/modules/         routes and services, one folder per feature
   src/db/              schema and database connection
   drizzle/             migrations, generated from the schema
+e2e/                   Playwright tests of the whole app, on a phone and a desktop
 ```
 
 ### API
@@ -80,12 +82,17 @@ The full reference, with request schemas, is at http://localhost:8008/api/v1/doc
 - **Passwords:** hashed with argon2id. Log-in errors don't reveal whether an email has an account, and repeated failures are rate limited.
 - **Sessions:**
   - A 15-minute access token, kept only in memory.
-  - A 30-day refresh token in an `HttpOnly`, `SameSite=Strict` cookie limited to the auth routes. It's replaced on every use, and reusing an old one ends the session.
+  - A 30-day refresh token in an `HttpOnly`, `SameSite=Strict` cookie limited to the auth routes. It's replaced on every use. An old one still works for 10 seconds, in case the browser lost the response carrying the new one; reusing it after that ends the session.
   - Only hashes of tokens are stored.
 - **In the browser:** the access token never touches `localStorage` or a readable cookie. Tabs take turns refreshing (Web Locks), so a refresh token is never used twice by accident, and logging out in one tab logs out the others. Pages opened from email links send no `Referer`, so their one-time tokens can't leak.
 - **Who sees what:** patients see only their own records. Doctors see a patient's records only while the patient has linked them, and the patient can see every time they looked. Anyone else gets "not found"; tests try every route as another patient, an unlinked doctor and a removed doctor.
 - **Uploads:** PDF, JPEG and PNG up to 10 MB, checked by their contents rather than their names. They're stored under random names and only served after the same permission check.
 - **Requests:** every input is validated, and the database also enforces key rules such as plausible reading ranges and one active pregnancy per patient. Security headers come from Helmet, only the web app's origin is allowed, and responses are never cached.
+- **The web app:** the build ships a Content-Security-Policy that allows scripts only from the app itself, with no `eval` and no plugins. The end-to-end tests fail on any violation.
+- **Known limits**, acceptable for a demo but worth knowing:
+  - An access token keeps working until it expires (at most 15 minutes) after logging out or changing the password; the refresh token stops working at once.
+  - Anyone can sign up as a doctor; there's no licence check. A doctor still sees nothing until a patient shares a code.
+  - Rate limits are counted in memory, so they reset when the API restarts and assume a single API process.
 
 ## 🛠️ Run it locally
 
@@ -122,7 +129,10 @@ npm run format      # Prettier
 npm run typecheck   # TypeScript, in every workspace
 npm test            # Vitest; the API's tests use their own database in the Docker MySQL
 npm run build
+npm run test:e2e    # Playwright, see below
 ```
+
+The end-to-end tests drive the production build of the web app and the real API in Chromium, once at phone size and once at desktop size. They sign up and read the confirmation email from the test inbox, reset a password, take a patient and a doctor through sharing records, and check every screen with [axe](https://github.com/dequelabs/axe-core). They use their own database and ports, so they don't touch your data or a running `npm run dev`. They need the Docker services running (`npm run db:up`) and, the first time, a browser: `npx playwright install chromium`.
 
 CI runs all of these on every pull request.
 

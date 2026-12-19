@@ -26,17 +26,17 @@ function layout(opts: {
 
   const p = (s: string) => `<p style="margin:0 0 16px">${escapeHtml(s)}</p>`;
   const html = `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#f6f5fb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f1d2b;line-height:1.5">
-<div style="max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:32px">
+<html><body style="margin:0;padding:24px;background:#f7f6f3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1c1a17;line-height:1.5">
+<div style="max-width:480px;margin:0 auto;background:#fff;border-radius:12px;border:1px solid #e2dfd8;padding:32px">
 ${p(`Hi ${opts.greetingName},`)}
 ${opts.paragraphs.map(p).join("\n")}
 ${
   action
-    ? `<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="display:inline-block;background:#5b45c9;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">${escapeHtml(action.label)}</a></p>
-<p style="margin:0 0 16px;font-size:13px;color:#5f5b70">Or paste this link into your browser:<br><span style="word-break:break-all">${escapeHtml(action.url)}</span></p>`
+    ? `<p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="display:inline-block;background:#0f5f59;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">${escapeHtml(action.label)}</a></p>
+<p style="margin:0 0 16px;font-size:13px;color:#5b564e">Or paste this link into your browser:<br><span style="word-break:break-all">${escapeHtml(action.url)}</span></p>`
     : ""
 }
-<p style="margin:24px 0 0;font-size:13px;color:#5f5b70">${escapeHtml(opts.footer)}</p>
+<p style="margin:24px 0 0;font-size:13px;color:#5b564e">${escapeHtml(opts.footer)}</p>
 </div></body></html>`;
 
   return { to: opts.to, subject: opts.subject, text, html };

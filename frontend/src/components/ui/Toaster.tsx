@@ -21,6 +21,7 @@ export function Toaster({ children }: { children: ReactNode }) {
     <ToastContext value={api}>
       {children}
       <div
+        role="status"
         aria-live="polite"
         className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex justify-center px-4 md:bottom-6"
       >
