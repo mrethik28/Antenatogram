@@ -5,11 +5,7 @@
     "moduleResolution": "Bundler",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    "types": ["vite/client"],
-    // The existing JSX is included so TypeScript files can import it, but it isn't
-    // type-checked: it gets rewritten in TypeScript during the redesign.
-    "allowJs": true,
-    "checkJs": false
+    "types": ["vite/client", "@testing-library/jest-dom/vitest"]
   },
   "include": ["src", "vite.config.ts"]
 }

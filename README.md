@@ -19,32 +19,34 @@ Track antenatal measurements, scans, reports and appointments in one place.
 
 ## ✨ Features
 
-|                               |                                                                                                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 👩‍⚕️ **Two roles**              | Separate patient and doctor accounts, with pages restricted by role. Doctors see their patient list; patients upload their own reports.          |
-| 📈 **Measurements over time** | Weight, blood sugar, temperature and blood pressure, plus foetal growth measurements (HC, AC, FL, BPD), charted across the pregnancy.            |
-| 🤰 **Pregnancy records**      | LMP, expected delivery date, IVF and ultrasound dating, glucose tolerance and HbA1c.                                                             |
-| 📁 **Scans and reports**      | Upload and view scans, reports and prescriptions.                                                                                                |
-| 📅 **Appointments**           | Appointment history with visit summaries.                                                                                                        |
-| 🗂️ **Medical history**        | Past illnesses, surgeries, deliveries, discharge details and lifestyle factors.                                                                  |
-| 🔐 **Auth**                   | Bcrypt password hashing, short-lived access tokens, and refresh tokens in an `HttpOnly` cookie, stored server-side so each login can be revoked. |
+|                               |                                                                                                                                         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 👩‍⚕️ **Two roles**              | Separate patient and doctor accounts, with pages restricted by role. Doctors see their patient list; patients upload their own reports. |
+| 📈 **Measurements over time** | Weight, blood sugar, temperature and blood pressure, plus foetal growth measurements (HC, AC, FL, BPD), charted across the pregnancy.   |
+| 🤰 **Pregnancy records**      | LMP, expected delivery date, IVF and ultrasound dating, glucose tolerance and HbA1c.                                                    |
+| 📁 **Scans and reports**      | Upload and view scans, reports and prescriptions.                                                                                       |
+| 📅 **Appointments**           | Appointment history with visit summaries.                                                                                               |
+| 🗂️ **Medical history**        | Past illnesses, surgeries, deliveries, discharge details and lifestyle factors.                                                         |
+| 🔐 **Auth**                   | Email confirmation and password reset, argon2id password hashing, and sessions you can end from any device.                             |
 
-> **Status:** being rebuilt. The new API is complete: accounts, doctor–patient linking, pregnancies, readings, appointments, documents and medical history. The web app's dashboard pages still show sample data until the redesigned web app lands.
+> **Status:** being rebuilt. The API is complete, and the redesigned web app has its foundation: sign-up, log-in, email confirmation, password reset and account settings, on phones and desktops. The record screens (readings, visits, documents, care) are next.
 
 ## 🧰 How it's built
 
-| Part     | Tech                                                                          |
-| -------- | ----------------------------------------------------------------------------- |
-| Frontend | React 18, React Router, Tailwind CSS + Flowbite, Chart.js and Nivo for graphs |
-| Backend  | Node.js + Express REST API                                                    |
-| Database | MySQL 8, with UUIDs stored as `BINARY(16)`                                    |
-| Auth     | JWT access and refresh tokens, bcrypt                                         |
+| Part     | Tech                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------- |
+| Web app  | React 19, TypeScript, React Router, TanStack Query, react-hook-form, Tailwind CSS 4, Radix UI |
+| API      | Node.js, Express 5, TypeScript, zod                                                           |
+| Database | MySQL 8.4 with Drizzle ORM and migrations                                                     |
+| Auth     | argon2id; short-lived JWT access tokens and rotating refresh tokens in an `HttpOnly` cookie   |
+| Shared   | One set of zod schemas validates forms in the browser and requests in the API                 |
 
 ```
 shared/                validation schemas and types used by both the API and the web app
 frontend/              React app (Vite), runs on :3000
-  src/pages/           dashboard, patient history, files, appointments, auth pages
-  src/components/      charts, cards, modals, navigation
+  src/pages/           one file per screen; each loads when first visited
+  src/components/      ui/ (buttons, fields, dialogs) and layout/ (app shell, navigation)
+  src/lib/             API client and session handling
 backend/               Express API, runs on :8008
   src/modules/         routes and services, one folder per feature
   src/db/              schema and database connection
@@ -79,6 +81,7 @@ The full reference, with request schemas, is at http://localhost:8008/api/v1/doc
   - A 15-minute access token, kept only in memory.
   - A 30-day refresh token in an `HttpOnly`, `SameSite=Strict` cookie limited to the auth routes. It's replaced on every use, and reusing an old one ends the session.
   - Only hashes of tokens are stored.
+- **In the browser:** the access token never touches `localStorage` or a readable cookie. Tabs take turns refreshing (Web Locks), so a refresh token is never used twice by accident, and logging out in one tab logs out the others. Pages opened from email links send no `Referer`, so their one-time tokens can't leak.
 - **Who sees what:** patients see only their own records. Doctors see a patient's records only while the patient has linked them, and the patient can see every time they looked. Anyone else gets "not found"; tests try every route as another patient, an unlinked doctor and a removed doctor.
 - **Uploads:** PDF, JPEG and PNG up to 10 MB, checked by their contents rather than their names. They're stored under random names and only served after the same permission check.
 - **Requests:** every input is validated, and the database also enforces key rules such as plausible reading ranges and one active pregnancy per patient. Security headers come from Helmet, only the web app's origin is allowed, and responses are never cached.

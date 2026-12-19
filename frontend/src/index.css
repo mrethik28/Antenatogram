@@ -1,3 +1,79 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/*
+ * Design tokens. Components use these semantic names, never raw colours.
+ * Palette: deep teal for actions and identity, warm stone neutrals, coral as a rare accent.
+ * Every text/background pair used meets WCAG AA (4.5:1) or better.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-brand-50: #eff8f6;
+  --color-brand-100: #d5ede8;
+  --color-brand-200: #aedbd2;
+  --color-brand-300: #7cc2b6;
+  --color-brand-500: #2a8d82;
+  --color-brand-600: #17756c;
+  --color-brand-700: #0f5f59; /* 7.5:1 with white text */
+  --color-brand-800: #0d4c48;
+  --color-brand-900: #0b3d3a;
+
+  --color-coral-100: #fde4dc;
+  --color-coral-300: #f4a088;
+  --color-coral-700: #b23f22;
+
+  --color-canvas: #f7f6f3; /* page background */
+  --color-surface: #ffffff; /* cards, inputs */
+  --color-subtle: #f0eeea; /* hover rows, inset areas */
+  --color-line: #e2dfd8; /* borders */
+  --color-line-strong: #c9c4ba;
+  /* Text contrast is quoted against the darkest background it sits on (subtle). */
+  --color-ink: #1c1a17; /* body text, 14:1 */
+  --color-ink-muted: #5b564e; /* secondary text, 6.3:1 */
+  --color-ink-faint: #6f6961; /* hints and placeholders, 4.7:1 */
+
+  --color-danger: #b42318;
+  --color-danger-bg: #fef1ef;
+  --color-success: #17693b;
+  --color-success-bg: #edf8f1;
+  --color-warning: #8a5300;
+  --color-warning-bg: #fdf5e6;
+  --color-info: #0f5f59;
+  --color-info-bg: #eff8f6;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+@keyframes progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  /* One visible focus style everywhere, for keyboard users only. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
