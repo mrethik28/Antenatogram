@@ -1,52 +1,57 @@
-import { useRef, useState, useEffect } from "react";
+import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import api, { errorMessage } from "../api/axios";
 import useAuth from "../hooks/useAuth";
-import axios from "../api/axios";
-import { Link, useNavigate } from "react-router-dom";
 
-const LOGIN_URL = "/auth/signin";
+const homeFor = (role) => (role === "doctor" ? "/patients" : "/user");
+const inputClass =
+  "bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5";
 
 const Login = () => {
-  const { auth, setAuth } = useAuth();
-
+  const { auth, signIn } = useAuth();
   const navigate = useNavigate();
-  const userRef = useRef();
-  const errRef = useRef();
-
   const [email, setEmail] = useState("");
-  const [pwd, setPwd] = useState("");
-  const [errMsg, setErrMsg] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (auth.loggedIn) navigate(auth.role == "patient" ? "/user" : "/patients");
-  }, []);
+  if (auth.loggedIn) return <Navigate to={homeFor(auth.role)} replace />;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const role = auth.role;
+    setBusy(true);
+    setError(null);
+    setNotice("");
     try {
-      const result = await axios.post(LOGIN_URL, {
-        auth: { role: role },
-        email: email,
-        password: pwd,
+      const { data } = await api.post("/auth/login", { email, password });
+      signIn(data);
+      navigate(homeFor(data.user.role));
+    } catch (err) {
+      setError({
+        message: errorMessage(err),
+        unverified: err?.response?.data?.error?.code === "EMAIL_NOT_VERIFIED",
       });
-      setErrMsg("");
-      setAuth({ ...auth, loggedIn: true, accesstoken: result.data.accesstoken });
-      if (result.data.pregnancyid) setAuth({ ...auth, pregnancyid: result.data.pregnancyid });
-      console.log(result.data);
-      if (role == "patient") navigate("/user");
-      else navigate("/patients");
-    } catch (error) {
-      // console.log(error);
-      console.log("err" + error);
-      // setErrMsg(error.response.data.error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    try {
+      const { data } = await api.post("/auth/verify-email/resend", { email });
+      setError(null);
+      setNotice(data.message);
+    } catch (err) {
+      setError({ message: errorMessage(err) });
     }
   };
 
   return (
     <section className="h-11/12 flex items-center justify-center">
-      <div className="w-4/5 md:max-w-md  rounded-lg shadow-md p-6 space-y-6 bg-white">
+      <div className="w-4/5 md:max-w-md rounded-lg shadow-md p-6 space-y-6 bg-white">
         <h1 className="text-xl font-bold leading-tight tracking-tight text-center text-gray-900 md:text-2xl">
-          {auth.role} login
+          Log in
         </h1>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
@@ -54,14 +59,13 @@ const Login = () => {
               Email
             </label>
             <input
-              type="text"
+              type="email"
               id="email"
-              ref={userRef}
-              autoComplete="off"
+              autoComplete="email"
               onChange={(e) => setEmail(e.target.value)}
               value={email}
               required
-              className="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5"
+              className={inputClass}
             />
           </div>
           <div>
@@ -71,38 +75,39 @@ const Login = () => {
             <input
               type="password"
               id="password"
-              onChange={(e) => setPwd(e.target.value)}
-              value={pwd}
+              autoComplete="current-password"
+              onChange={(e) => setPassword(e.target.value)}
+              value={password}
               required
-              className="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5"
+              className={inputClass}
             />
           </div>
-          <p ref={errRef} className={errMsg ? "text-red-500" : "hidden"} aria-live="assertive">
-            {errMsg}
-          </p>
+          <div aria-live="assertive">
+            {error && (
+              <p className="text-red-600 text-sm">
+                {error.message}{" "}
+                {error.unverified && (
+                  <button type="button" onClick={resend} className="underline">
+                    Send a new link
+                  </button>
+                )}
+              </p>
+            )}
+            {notice && <p className="text-green-700 text-sm">{notice}</p>}
+          </div>
           <button
             type="submit"
-            className="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 rounded-lg text-sm px-5 py-2.5 text-center"
+            disabled={busy}
+            className="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-60"
           >
-            Sign In
+            {busy ? "Logging in…" : "Log in"}
           </button>
         </form>
-        <p className="text-right text-sm text-gray-500 hover:underline cursor-pointer">
-          Forgot password?
-        </p>
         <p className="text-sm font-light text-gray-500">
-          {`Don't have an account?`} <br />
+          {`Don't have an account?`}{" "}
           <Link to="/register" className="font-medium text-blue-600 hover:underline">
-            Sign Up
+            Sign up
           </Link>
-        </p>
-        <p
-          onClick={() => {
-            setAuth({ ...auth, role: auth.role == "doctor" ? "patient" : "doctor" });
-          }}
-          className="text-sm font-light w-max  hover:cursor-pointer text-gray-500 hover:text-black"
-        >
-          Are you a {auth.role == "doctor" ? "patient" : "doctor"}?<br />
         </p>
       </div>
     </section>
