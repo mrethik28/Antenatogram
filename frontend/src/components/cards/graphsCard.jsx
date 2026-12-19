@@ -15,7 +15,7 @@ const GraphsCard = ({ parameters, handleCardClick, formatDate }) => {
               data={parameter.data.map((d) => parseFloat(d.value))}
               labels={parameter.data.map((d) => formatDate(d.date))}
               threshold={parameter.threshold}
-              view={'dash'}
+              view={"dash"}
             />
           </div>
         ))}

@@ -9,12 +9,12 @@ const MarkedParameters = () => {
 
   const [hemoglobin, setHemoglobin] = useState({
     id: "Hemoglobin",
-    color: 'hsl(220, 90%, 50%)',
+    color: "hsl(220, 90%, 50%)",
     data: [
-      { date: '2023-01-15', value: 12.5 },
-      { date: '2023-03-15', value: 13.0 },
-      { date: '2023-06-15', value: 13.5 },
-      { date: '2023-09-15', value: 14.0 },
+      { date: "2023-01-15", value: 12.5 },
+      { date: "2023-03-15", value: 13.0 },
+      { date: "2023-06-15", value: 13.5 },
+      { date: "2023-09-15", value: 14.0 },
     ],
     threshold: 13.0,
     unit: "g/dL",
@@ -22,12 +22,12 @@ const MarkedParameters = () => {
 
   const [glucoseTolerance, setGlucoseTolerance] = useState({
     id: "Glucose Tolerance",
-    color: 'hsl(0, 100%, 50%)',
+    color: "hsl(0, 100%, 50%)",
     data: [
-      { date: '2023-01-15', value: 130 },
-      { date: '2023-03-15', value: 135 },
-      { date: '2023-06-15', value: 140 },
-      { date: '2023-09-15', value: 145 },
+      { date: "2023-01-15", value: 130 },
+      { date: "2023-03-15", value: 135 },
+      { date: "2023-06-15", value: 140 },
+      { date: "2023-09-15", value: 145 },
     ],
     threshold: 140,
     unit: "mg/dL",
@@ -47,14 +47,14 @@ const MarkedParameters = () => {
 
   const handleSaveChanges = (newData) => {
     switch (selectedParameter.id) {
-      case 'Hemoglobin':
+      case "Hemoglobin":
         setHemoglobin((prev) => ({ ...prev, data: newData }));
         break;
-      case 'Glucose Tolerance':
+      case "Glucose Tolerance":
         setGlucoseTolerance((prev) => ({ ...prev, data: newData }));
         break;
       default:
-        console.error('Unknown parameter:', selectedParameter.id);
+        console.error("Unknown parameter:", selectedParameter.id);
     }
     setOpenModal(false);
   };
@@ -63,7 +63,11 @@ const MarkedParameters = () => {
     <div className="bg-white bg-opacity-45 backdrop-blur-lg w-full shadow-lg rounded-lg p-6 border border-gray-200">
       <div className="md:w-2/3">
         <h2 className="text-lg font-semibold mb-4">Marked</h2>
-        <GraphsCard parameters={parameters} handleCardClick={handleCardClick} formatDate={formatDate} />
+        <GraphsCard
+          parameters={parameters}
+          handleCardClick={handleCardClick}
+          formatDate={formatDate}
+        />
 
         {selectedParameter && (
           <GraphModal

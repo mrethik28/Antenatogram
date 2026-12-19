@@ -32,17 +32,13 @@ export async function generateRefreshToken(role, id) {
   }
 }
 
-export async function verifyToken(token){
+export async function verifyToken(token) {
   const secret = env.JWT_SECRET;
-  try{
-  const decoded = await jsonwebtoken.verify(token,secret);
-  return decoded;
-  }
-  catch(error){
-    if(error instanceof jsonwebtoken.TokenExpiredError) return "expired";
+  try {
+    const decoded = await jsonwebtoken.verify(token, secret);
+    return decoded;
+  } catch (error) {
+    if (error instanceof jsonwebtoken.TokenExpiredError) return "expired";
     return new AuthenticationError("Could not verify token");
   }
-
-
-
 }

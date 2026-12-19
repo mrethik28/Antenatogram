@@ -7,7 +7,7 @@ export const doctorrefreshtokenSchema = removeNewLines(
     token TEXT,
     FOREIGN KEY (doctor_id) REFERENCES doctor(doctor_id)
 
-    `
+    `,
 );
 export const patientrefreshtokenSchema = removeNewLines(
   `
@@ -16,5 +16,5 @@ export const patientrefreshtokenSchema = removeNewLines(
     token TEXT,
     FOREIGN KEY (patient_id) REFERENCES patient(patient_id)
 
-    `
+    `,
 );

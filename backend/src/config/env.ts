@@ -16,7 +16,9 @@ const EnvSchema = z.object({
   DB_USER: z.string().min(1),
   DB_PASSWORD: z.string().min(1),
 
-  JWT_SECRET: z.string().min(32, "must be at least 32 characters; run `npm run setup` to generate one"),
+  JWT_SECRET: z
+    .string()
+    .min(32, "must be at least 32 characters; run `npm run setup` to generate one"),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

@@ -2,11 +2,7 @@ import { AuthenticationError } from "../../utils/Errors.js";
 import { userExists } from "../../../database/services/userExists.js";
 import { addUser } from "../../../database/services/addUser.js";
 import bcrypt from "bcryptjs";
-import {
-  generateAccessToken,
-  generateRefreshToken,
-  verifyToken,
-} from "../../utils/jwtUtils.js";
+import { generateAccessToken, generateRefreshToken, verifyToken } from "../../utils/jwtUtils.js";
 import {
   addNewRefreshToken,
   findAndDelete,
@@ -18,8 +14,7 @@ async function signup(req, res, next) {
   const role = req.body.auth.role;
   const userexists = await userExists(role, req.body.email);
   if (userexists instanceof Error) return next(userexists);
-  else if (userexists)
-    return next(new AuthenticationError("user already exists"));
+  else if (userexists) return next(new AuthenticationError("user already exists"));
 
   const salt = await bcrypt.genSalt(10);
   const passwordhash = await bcrypt.hash(req.body.password, salt);
@@ -35,8 +30,7 @@ async function signin(req, res, next) {
 
   const userexists = await userExists(role, req.body.email);
   if (userexists instanceof Error) return next(userexists);
-  else if (!userexists)
-    return next(new AuthenticationError("no such user exists"));
+  else if (!userexists) return next(new AuthenticationError("no such user exists"));
 
   const password = req.body.password;
   const compare = await bcrypt.compare(password, userexists.passwordhash);
@@ -49,13 +43,9 @@ async function signin(req, res, next) {
     const refreshtoken = await generateRefreshToken(role, userexists[id]);
     if (accesstoken instanceof Error) return next(accesstoken);
     if (refreshtoken instanceof Error) return next(refreshtoken);
-    const addingtoken = await addNewRefreshToken(
-      refreshtoken,
-      role,
-      userexists[id]
-    );
+    const addingtoken = await addNewRefreshToken(refreshtoken, role, userexists[id]);
     const pregnancy_id = await getCurrentPregnancy(userexists.patient_id);
-    if(pregnancy_id) msg = {...msg, pregnancy_id};
+    if (pregnancy_id) msg = { ...msg, pregnancy_id };
     if (addingtoken instanceof Error) return next(addingtoken);
     if (addingtoken == true) {
       res.cookie("refreshtoken", refreshtoken, {
@@ -64,11 +54,7 @@ async function signin(req, res, next) {
         sameSite: "Strict",
         maxAge: 10 * 24 * 60 * 60 * 1000,
       });
-      msg = {...msg,
-        message: "succesfully logged in",
-        accesstoken,
-        refreshtoken
-      }
+      msg = { ...msg, message: "succesfully logged in", accesstoken, refreshtoken };
       return res.send(msg);
     }
   }
@@ -77,8 +63,7 @@ async function signin(req, res, next) {
 
 async function logout(req, res, next) {
   const refreshtoken = req.cookies.refreshtoken;
-  if (!refreshtoken)
-    return next(new AuthenticationError("No refreshtoken found"));
+  if (!refreshtoken) return next(new AuthenticationError("No refreshtoken found"));
   const verify = await verifyToken(refreshtoken);
   if (verify instanceof Error) return next(verify);
   const role = verify.role;
@@ -99,8 +84,7 @@ async function logout(req, res, next) {
 async function refresh(req, res, next) {
   let msg = {};
   const refreshtoken = req.cookies.refreshtoken;
-  if (!refreshtoken)
-    return next(new AuthenticationError("No refreshtoken found"));
+  if (!refreshtoken) return next(new AuthenticationError("No refreshtoken found"));
   const verify = await verifyToken(refreshtoken);
   if (verify instanceof Error) return next(verify);
   const role = verify.role;
@@ -111,8 +95,8 @@ async function refresh(req, res, next) {
   if (find == "expired") {
     const newToken = await getNewRefreshToken(role, refreshtoken, id);
     // msg = {...msg, "refreshtoken": newToken};
-    const pregnancy_id = await getCurrentPregnancy(id) || "jello";
-    if(pregnancy_id) msg = {...msg, "pregnancyid": pregnancy_id};
+    const pregnancy_id = (await getCurrentPregnancy(id)) || "jello";
+    if (pregnancy_id) msg = { ...msg, pregnancyid: pregnancy_id };
     res.cookie("refreshtoken", newToken, {
       httpOnly: true,
       // secure: true,
@@ -122,7 +106,7 @@ async function refresh(req, res, next) {
   }
   const accesstoken = await generateAccessToken(role, id);
   if (accesstoken instanceof Error) return next(accesstoken);
-  msg = {...msg, accesstoken, "message":"success"};
+  msg = { ...msg, accesstoken, message: "success" };
   return res.send(msg);
 }
 
