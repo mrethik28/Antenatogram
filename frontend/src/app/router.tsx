@@ -7,8 +7,15 @@ import { LandingPage } from "../pages/LandingPage.tsx";
 
 /*
  * The landing page ships in the first bundle; everything else loads when first visited, so
- * a visitor reading about the app doesn't download the forms, validation and signed-in screens.
+ * a visitor reading about the app doesn't download the forms, charts and signed-in screens.
  */
+const page = <M, K extends keyof M>(
+  load: () => Promise<M>,
+  name: K,
+): Pick<RouteObject, "lazy"> => ({
+  lazy: async () => ({ Component: (await load())[name] as React.ComponentType }),
+});
+
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
@@ -17,46 +24,30 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <LandingPage /> },
       {
-        lazy: async () => ({
-          Component: (await import("../components/layout/AuthLayout.tsx")).AuthLayout,
-        }),
+        ...page(() => import("../components/layout/AuthLayout.tsx"), "AuthLayout"),
         children: [
           {
             element: <RedirectIfSignedIn />,
             children: [
-              {
-                path: "/login",
-                lazy: async () => ({
-                  Component: (await import("../pages/auth/LoginPage.tsx")).LoginPage,
-                }),
-              },
+              { path: "/login", ...page(() => import("../pages/auth/LoginPage.tsx"), "LoginPage") },
               {
                 path: "/register",
-                lazy: async () => ({
-                  Component: (await import("../pages/auth/RegisterPage.tsx")).RegisterPage,
-                }),
+                ...page(() => import("../pages/auth/RegisterPage.tsx"), "RegisterPage"),
               },
               {
                 path: "/forgot-password",
-                lazy: async () => ({
-                  Component: (await import("../pages/auth/ForgotPasswordPage.tsx"))
-                    .ForgotPasswordPage,
-                }),
+                ...page(() => import("../pages/auth/ForgotPasswordPage.tsx"), "ForgotPasswordPage"),
               },
             ],
           },
           // Email links work whether or not someone is logged in on this browser.
           {
             path: "/verify-email",
-            lazy: async () => ({
-              Component: (await import("../pages/auth/VerifyEmailPage.tsx")).VerifyEmailPage,
-            }),
+            ...page(() => import("../pages/auth/VerifyEmailPage.tsx"), "VerifyEmailPage"),
           },
           {
             path: "/reset-password",
-            lazy: async () => ({
-              Component: (await import("../pages/auth/ResetPasswordPage.tsx")).ResetPasswordPage,
-            }),
+            ...page(() => import("../pages/auth/ResetPasswordPage.tsx"), "ResetPasswordPage"),
           },
         ],
       },
@@ -65,48 +56,41 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           {
-            lazy: async () => ({
-              Component: (await import("../components/layout/AppShell.tsx")).AppShell,
-            }),
+            ...page(() => import("../components/layout/AppShell.tsx"), "AppShell"),
             children: [
-              {
-                index: true,
-                lazy: async () => ({
-                  Component: (await import("../pages/app/sections.tsx")).HomePage,
-                }),
-              },
+              { index: true, ...page(() => import("../pages/app/HomePage.tsx"), "HomePage") },
               {
                 path: "account",
-                lazy: async () => ({
-                  Component: (await import("../pages/app/AccountPage.tsx")).AccountPage,
-                }),
+                ...page(() => import("../pages/app/AccountPage.tsx"), "AccountPage"),
               },
               {
                 element: <RequireAuth role="patient" />,
                 children: [
                   {
                     path: "readings",
-                    lazy: async () => ({
-                      Component: (await import("../pages/app/sections.tsx")).ReadingsPage,
-                    }),
+                    ...page(() => import("../pages/app/patient/ReadingsPage.tsx"), "ReadingsPage"),
                   },
                   {
                     path: "appointments",
-                    lazy: async () => ({
-                      Component: (await import("../pages/app/sections.tsx")).AppointmentsPage,
-                    }),
+                    ...page(() => import("../pages/app/patient/VisitsPage.tsx"), "VisitsPage"),
                   },
                   {
                     path: "documents",
-                    lazy: async () => ({
-                      Component: (await import("../pages/app/sections.tsx")).DocumentsPage,
-                    }),
+                    ...page(
+                      () => import("../pages/app/patient/DocumentsPage.tsx"),
+                      "DocumentsPage",
+                    ),
                   },
                   {
                     path: "care",
-                    lazy: async () => ({
-                      Component: (await import("../pages/app/sections.tsx")).CarePage,
-                    }),
+                    ...page(() => import("../pages/app/patient/CarePage.tsx"), "CarePage"),
+                  },
+                  {
+                    path: "pregnancy",
+                    ...page(
+                      () => import("../pages/app/patient/PregnancyPage.tsx"),
+                      "PregnancyPage",
+                    ),
                   },
                 ],
               },
@@ -114,10 +98,12 @@ export const routes: RouteObject[] = [
                 element: <RequireAuth role="doctor" />,
                 children: [
                   {
+                    path: "patients/:patientId",
+                    ...page(() => import("../pages/app/doctor/PatientPage.tsx"), "PatientPage"),
+                  },
+                  {
                     path: "schedule",
-                    lazy: async () => ({
-                      Component: (await import("../pages/app/sections.tsx")).SchedulePage,
-                    }),
+                    ...page(() => import("../pages/app/doctor/SchedulePage.tsx"), "SchedulePage"),
                   },
                 ],
               },

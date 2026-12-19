@@ -15,6 +15,11 @@ import { PasswordInput } from "../../components/ui/Input.tsx";
 import { api } from "../../lib/api.ts";
 import { applyApiError } from "../../lib/forms.ts";
 import { useTitle } from "../../lib/useTitle.ts";
+import { DoctorProfileForm } from "../../features/profile/DoctorProfileForm.tsx";
+import { PatientProfileForm } from "../../features/profile/PatientProfileForm.tsx";
+import { useProfile } from "../../lib/queries.ts";
+import { ErrorState } from "../../components/ui/ErrorState.tsx";
+import { LoadingRegion, Skeleton } from "../../components/ui/Feedback.tsx";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
@@ -30,7 +35,7 @@ export function AccountPage() {
 
   return (
     <>
-      <PageHeader title="Account" description="Your login details and sessions." />
+      <PageHeader title="Account" description="Your details, password and sessions." />
       <div className="space-y-6">
         <Card>
           <CardHeader title="Your details" />
@@ -50,6 +55,8 @@ export function AccountPage() {
             </dl>
           </CardBody>
         </Card>
+
+        <ProfileCard />
 
         <ChangePasswordCard />
 
@@ -144,6 +151,35 @@ function ChangePasswordCard() {
             Change password
           </Button>
         </form>
+      </CardBody>
+    </Card>
+  );
+}
+
+function ProfileCard() {
+  const query = useProfile();
+  return (
+    <Card>
+      <CardHeader
+        title="Profile"
+        description={
+          query.data?.role === "doctor"
+            ? "Your patients see your name, specialty and clinic."
+            : "Your doctors see these details."
+        }
+      />
+      <CardBody>
+        {query.isPending ? (
+          <LoadingRegion label="Loading profile">
+            <Skeleton className="h-64" />
+          </LoadingRegion>
+        ) : query.isError ? (
+          <ErrorState error={query.error} retry={query.refetch} what="your profile" />
+        ) : query.data.role === "patient" ? (
+          <PatientProfileForm fullName={query.data.fullName} profile={query.data.profile} />
+        ) : (
+          <DoctorProfileForm fullName={query.data.fullName} profile={query.data.profile} />
+        )}
       </CardBody>
     </Card>
   );
